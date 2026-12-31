@@ -1,6 +1,10 @@
 # madlibhu
 Madlib party játék helyi csatlakozással és pár ai generált sztorival
 
+**Játék indítása: https://vergilcd.github.io/madlibhu/**
+
+[![A játék három képernyője: főoldal, QR-kódos csatlakozás és egy kész sztori](kepernyokep.png)](https://vergilcd.github.io/madlibhu/)
+
 
 ## Szókitöltő partijáték v1.1.1
 

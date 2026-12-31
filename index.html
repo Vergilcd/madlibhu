@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.3.0</title>
+<title>Szókitöltő partijáték v1.4.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.3.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.4.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -2934,7 +2934,11 @@ function sync(){
  st.one=false;const was=st.v;st.v='wait';show();if(was!=='wait')scrollTo(0,0);
 }
 function submitMine(){st.sent=st.rk;me({rk:st.rk,w:st.w});st.v='wait';sync();scrollTo(0,0)}
-const lobby=()=>gset({r:game.r+1,host:pl[game.host]?game.host:st.me,state:'lobby',seed:0});
+// A két legutóbbi mesélő kimarad a sorsolásból. Két játékosnál így felváltva, háromnál körbe megy a szerep.
+function drawTeller(ids,h){
+ const last=h.slice(-2);let c=ids.filter(i=>!last.includes(i));if(!c.length)c=ids.filter(i=>i!==last[last.length-1]);
+ return pick(c.length?c:ids)}
+const lobby=()=>gset({h:game.h||[],r:game.r+1,host:pl[game.host]?game.host:st.me,state:'lobby',seed:0});
 function qr(){const q=qrcode(0,'M');q.addData(joinUrl());q.make();return q.createSvgTag({cellSize:4,margin:12,scalable:true})}
 function drawWait(){
  const b=$('wbox');
@@ -2953,7 +2957,9 @@ function drawWait(){
     let s=+$('lstory').value;if(s>=lim){$('werr').textContent='Ezt a sztorit még nem ismeri mindenki telefonja. Töltse újra az oldalt: '+I.filter(i=>!(s<(pl[i].n||40))).map(nm).join(', ')+'.';return}
     if(s<0){let L=all.filter(i=>!st.seen.includes(i));if(!L.length){st.seen=[];L=all}s=pick(L)}
     st.seen=[...st.seen.filter(x=>x!==s),s];
-    gset({r:game.r,host:st.me,s,seed:1+Math.random()*1e9|0,ids:I,state:'play'})}}
+    // a mesélő sorszáma seed % létszám, ezért a magot a kisorsolt játékoshoz igazítjuk
+    const h=game.h||[],t=drawTeller(I,h);
+    gset({r:game.r,host:st.me,s,seed:(1+Math.random()*7e7|0)*I.length+I.indexOf(t),ids:I,h:[...h,t].slice(-2),state:'play'})}}
   return}
  const ids=game.ids,rk=rkey(game),done=ids.filter(i=>pl[i]?.rk===rk),t=ids[game.seed%ids.length],over=game.force||done.length===ids.length;
  b.innerHTML=`<h2></h2>${chips(ids.map(i=>[nm(i),pl[i]?.rk===rk]))}<p id="wp"></p>${over?(t===st.me?'<button class="go" id="read">Mutasd a sztorit</button>':'')+'<button id="nr">Új kör</button>':'<button id="force">Ne várjunk tovább, a hiányzó szavakat találja ki a játék</button>'}`;

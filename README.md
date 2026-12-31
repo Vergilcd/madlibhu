@@ -4,7 +4,7 @@ Madlib party játék helyi csatlakozással és pár ai generált sztorival
 
 ## Szókitöltő partijáték v1.0.0
 
-Magyar adlib (Mad Libs) játék társaságoknak, telefonra. Egyetlen fájl: `index.html`.
+Magyar Mad Libs játék társaságoknak, telefonra. Egyetlen fájl: `index.html`.
 
 ### Játékmenet
 

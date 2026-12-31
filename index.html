@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.2.0</title>
+<title>Szókitöltő partijáték v1.3.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.2.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.3.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -2523,14 +2523,18 @@ hang:['Egy felkiáltás','Például: Hoppá',['Jujuj','Atyaég','Hajrá','Nyihah
 // Témák és a sztorijaik sorszáma. Új sztori mindig az S lista VÉGÉRE kerüljön: a telefonok sorszámmal hivatkoznak rájuk,
 // így egy frissítés közben futó játék sem keveredik össze.
 const G=[['Buli és ünnep',[0,1,2,3,4]],
-['Krimi és rendkívüli hírek',[5,6,7,8,9,40,41,42,43]],
+['Krimi és rendkívüli hírek',[5,6,7,8,9,40,41,42,43,55,56]],
 ['Szerelem és sors',[10,11,12,13,14]],
 ['Munka és hivatal',[15,16,17,18,19]],
 ['Mese, űr, nyaralás',[20,21,22,23,24]],
 ['Család és hétköznapok',[25,26,27,28,29]],
 ['Horror és rejtély',[30,31,32,33,34]],
 ['Sport, tévé, internet',[35,36,37,38,39]],
-['Mentők és segélyhívás',[44,45,46,47,48]]];
+['Mentők és segélyhívás',[44,45,46,47,48]],
+['Híradó és tudósítás',[49,50,51]],
+['Természetfilm',[52,53,54]],
+['Sci-fi és időutazás',[57,58,59]],
+['Apróhirdetések',[60,61,62]]];
 const S=[
 ['A nagy szilveszteri buli','Kik jöttek el, és mi került a poharakba',
 `{^ember1} idén {szam1} vendéget hívott szilveszterezni, de végül csak {ember2} jött el, meg egy {mell1} {allat1}. A svédasztalon {mell2} {etel1} és {szam2} tál {etel2} várta őket. {^ember2} már este nyolckor {hely1} {ige1}, miközben {a:allat1} {hogyan1} figyelte. Éjfélkor pezsgő helyett {ital1} került a poharakba, és mindenki egyszerre kiáltotta: „{^hang1}!” Hajnali háromkor a szomszéd is átjött, {targyval1} a kezében, és csak annyit mondott: „Ilyen {mell3} bulit még életemben nem láttam.”`],
@@ -2674,7 +2678,71 @@ const S=[
 ['Elsősegély-tanfolyam','Otthon ne próbálják ki',
 `Üdvözlök mindenkit az elsősegély-tanfolyamon! {^ember1} vagyok, civilben {foglalkozas1}, és {szam1} éve tanítom, mit kell tenni, ha valaki rosszul lesz {hely1}. Először is {hogyan1} kiáltsuk el magunkat: „{^hang1}!” Utána kérdezzük meg a sérültet, hogy szokott-e {inf1}. Ha igen, vele már nincs mit kezdeni. A sebet kötszer híján {etelval1} is befedhetjük, rögzítéshez pedig tökéletes egy {mell1} {targy1}. A gyakorlóbabánk tegnap sajnos {ige1}, ezért ma {ember2} fekszik a földön helyette. Kérem, senki ne adjon neki {italt1}, a múltkor is {szam2} napig {mell2} volt tőle! A vizsgán egy élő {allatt1} kell stabil oldalfekvésbe fektetni. Akinek sikerül, oklevelet kap.`],
 ['Mentés a templomtoronyból','Tűzoltók, létra, állat',
-`Délután {szam1} órakor riasztották a tűzoltókat, mert {ember1} háziállata, egy {mell1} {allat1}, felmászott a templomtoronyba, és nem mert lejönni. A létra rövidnek bizonyult, ezért a parancsnok, {ember2}, {targyval1} toldotta meg. Lentről {etelval1} csalogatták, de az állat csak {hogyan1} nézett le rájuk. Egy arra járó {foglalkozas1} azt javasolta, hogy mindenki kezdjen el {inf1}, attól biztosan lejön. {^szam2} perc múlva már az egész falu ezt csinálta, az állat pedig odafent {ige1}. Ekkor valaki felkiáltott: „{^hang1}! Hiszen van lépcső!” A parancsnok felment, és a hóna alatt hozta le. A tűzoltók jutalma egy {mell2} {targy1} lett, az állat pedig azóta {hely1} lakik, és egy sámlinál magasabbra nem hajlandó felmászni.`]
+`Délután {szam1} órakor riasztották a tűzoltókat, mert {ember1} háziállata, egy {mell1} {allat1}, felmászott a templomtoronyba, és nem mert lejönni. A létra rövidnek bizonyult, ezért a parancsnok, {ember2}, {targyval1} toldotta meg. Lentről {etelval1} csalogatták, de az állat csak {hogyan1} nézett le rájuk. Egy arra járó {foglalkozas1} azt javasolta, hogy mindenki kezdjen el {inf1}, attól biztosan lejön. {^szam2} perc múlva már az egész falu ezt csinálta, az állat pedig odafent {ige1}. Ekkor valaki felkiáltott: „{^hang1}! Hiszen van lépcső!” A parancsnok felment, és a hóna alatt hozta le. A tűzoltók jutalma egy {mell2} {targy1} lett, az állat pedig azóta {hely1} lakik, és egy sámlinál magasabbra nem hajlandó felmászni.`],
+['Esti híradó','A nap legfontosabb hírei',
+`Jó estét kívánok, {ember1} vagyok, ez itt az esti híradó. A polgármester bejelentette, hogy holnaptól {hely1} tilos {inf1}. A döntés ellen {szam1} ember tüntetett, a tömeg {hogyan1} skandálta: „{^hang1}!” A héten megdrágult {a:etel1}, kilójáért már egy használt {targyt1} is elkérnek a piacon. Megnyílt {ember2} kiállítása, ahol egyetlen {mell1} {targy1} látható, üvegbúra alatt. Sporthírek: a kutyaszépségversenyt idén egy {allat1} nyerte, a zsűri elnöke az eredményhirdetésen {ige1}. Holnap {mell2} idő várható, délután helyenként {ital1} eshet, ezért {targyval1} induljanak el otthonról. A híradót egy {foglalkozas1} támogatta. További szép estét!`],
+['Tudósítás a viharból','Élőben, amíg bírja a mikrofon',
+`– Kapcsoljuk tudósítónkat! {^ember1}, hallasz minket?
+– Hallak titeket! {^hely1} állok, és akkora a szél, hogy az előbb elrepült mellettem egy {mell1} {allat1}.
+– Mit mondanak a helyiek?
+– Itt van velem egy {foglalkozas1}, aki mindent látott. Kérem, mesélje el!
+– Hát, én éppen {etelt1} ettem, amikor {szam1} {targy1} esett le az égből. Mondom az asszonynak: „{^hang1}!” Ő meg csak {ige1}.
+– Hogyan védekeznek?
+– {^targyval1}, akinek meg az nincs, az {etelval1}. A polgármester, {ember2}, azt kérte, hogy mindenki maradjon otthon, és kezdjen el {inf1}.
+– Meddig tart még a vihar?
+– A meteorológus szerint {szam2} napig, de ezt nagyon {hogyan1} mondta. Vissza a stúdióba, mert a szél most vitte el {a:targyt1}!`],
+['Közlekedési hírek','Aki teheti, maradjon otthon',
+`Jó reggelt, autósok, {ember1} vagyok, jönnek a közlekedési hírek! Az M7-esen {szam1} kilométeres a dugó, mert felborult egy kamion, és az úttestet elborította {a:mell1} {etel1}. A terelőút se jobb, ott egy {allat1} fekszik keresztben, és nem hajlandó arrébb menni. A körúton nem működnek a lámpák, egy {foglalkozas1} irányítja a forgalmat {targyval1}. Ha azt kiáltja: „{^hang1}!”, meg kell állni. A rendőrök ma azt ellenőrzik, hogy van-e az autóban {mell2} {targy1}. Akinél nincs, {szam2} forintot fizet. A metrópótló sofőrje, {ember2}, reggel még {ige1}, azóta {hogyan1} vezet, és csak {hely1} áll meg. A benzin ára nem változott, de mától {italt1} is lehet tankolni. Aki teheti, maradjon otthon {inf1}!`],
+['Az éjszaka vadásza','Suttogva olvasandó',
+`A stáb {szam1} napja lapul a bokorban, hogy lencsevégre kapja a ritka, {mell1} {allatt1}. Végre megmozdul az aljnövényzet, és az állat {hogyan1} előbújik. Nappal {hely1} alszik, vadászni csak éjjel indul. Kedvenc zsákmánya a vadon élő {etel1}, amelyet {targyval1} ejt el. Ha veszélyt érez, felfújja magát, és ezt a hangot adja ki: „{^hang1}!” Udvarláskor a hím egy {targyt1} tesz a nőstény elé, majd elkezd {inf1}. Ha a nőstény ettől {mell2} lesz, egy életre összeállnak. Az operatőr, {ember1}, túl közel merészkedett, mire az állat ijedtében {ige1}. A fajból már csak {szam2} példány él, és ebből egyet {ember2} tart a garázsában.`],
+['A kanapé lakója','Egy különös élőlény nyomában',
+`Kamerás csapatunk ma egy különös élőlény nyomába ered. A tudomány {ember1} néven ismeri. Természetes élőhelye a kanapé, de néha {hely1} is megfigyelhető. Naponta {szam1} órát alszik, ébredés után {hogyan1} nyújtózik egyet, és {etelt1} keres. Itatóhelye a hűtőszekrény, ahonnan {italt1} szerez magának. A területét {targyval1} jelöli meg, a betolakodókat pedig ezzel a hanggal riasztja el: „{^hang1}!” Most nagyon csendben kell lennünk, mert megjelent a rivális, {ember2}. A két példány {mell1} tekintettel méregeti egymást. Nézzék, az egyik {ige1}! Náluk ez barátságot jelent, ilyenkor órákig képesek együtt {inf1}. Egyetlen természetes ellenségük {a:mell2} {foglalkozas1}, előle mindketten a szekrénybe menekülnek.`],
+['A mélytenger titkai','Ahová a napfény már nem ér le',
+`{^szam1} méter mélyen járunk, ide már nem ér le a napfény. A tengeralattjáró reflektorában elsőként egy világító {targy1} bukkan fel, körülötte {mell1} halak úszkálnak {hogyan1}. A kapitány, {ember1}, jegyzetel, a társa, {ember2}, közben {etelt1} eszik. Hirtelen megmozdul a homok, és előjön a mélytengeri {allat1}, a világ egyetlen állata, amely {targyval1} lélegzik. Telente {hely1} bújik el, és csak {szam2} évente egyszer hajlandó {inf1}. Most egyenesen a kamerába néz, és a mikrofon tisztán rögzíti a hangját: „{^hang1}!” Az egyik kutató erre meghatottságában {ige1}. A tengerfenékről vett mintáról kiderült, hogy {mell2} {ital1}, ezért jövőre már egy {foglalkozas1} is csatlakozik az expedícióhoz.`],
+['Telefonos csaló','A bankjától hívom, kérem, ne tegye le',
+`– Jó napot, a bankjától hívom, {ember1} vagyok. Valaki {szam1} forintért {targyt1} vásárolt az ön kártyájával!
+– Jaj, kedveském, az én voltam. Kellett.
+– De veszélyben a pénze! Diktálja be gyorsan a jelszavát!
+– Várjon, felírtam valahova. Itt is van: „{^hang1}”, csupa nagybetűvel.
+– Ez nem jó. Próbálja meg {hogyan1} kimondani!
+– Kedveském, maga nem éhes? Olyan {mell1} a hangja. Van itthon {etel1}, hozzá {mell2} {ital1}.
+– Hölgyem, én bűnöző vagyok!
+– Az unokám, {ember2}, is csak {foglalkozas1}, mégis megtanult {inf1}. Magából is lehet még valaki.
+– Tényleg azt gondolja?
+– Hát persze. Jöjjön át {szam2} órára, és hozzon egy {allatt1} is, szeretem a társaságot.
+A csaló másnap feladta magát, {targyval1} a hóna alatt.`],
+['Rendőrségi napló','Egyetlen éjszaka jegyzetei',
+`20:15. Bejelentés érkezett, hogy valaki {hely1} {hogyan1} {ige1}. Járőrt küldtünk ki.
+20:40. A járőr, {ember1}, jelenti, hogy a gyanúsított egy {mell1} {allat1}. Az igazoltatás nem sikerült.
+21:30. Eltűnt {szam1} {targy1} a vegyesboltból. A tulajdonos, {ember2}, szerint a tettes {targyval1} feszítette fel az ajtót, és otthagyott egy fél adag {etelt1}.
+22:10. A nyomozókutya megette a bizonyítékot.
+23:05. Névtelen telefonáló. Annyit mondott, hogy „{^hang1}!”, majd letette.
+00:20. Elfogtunk egy {mell2} férfit, foglalkozása {foglalkozas1}. Azt vallja, hogy csak {inf1} ment ki az udvarra.
+02:00. Elfogyott a kávé, a fogdában {italt1} adunk helyette.
+04:45. A boltos megtalálta az egészet a padláson. Az ügyet lezártuk.
+06:00. Mérleg: {szam2} jegyzőkönyv, nulla bűncselekmény.`],
+['Vissza 2019-be','Amikor még senki nem etetett kovászt',
+`{^ember1} egy átalakított {targyval1} visszautazott 2019 őszére, hogy figyelmeztesse az embereket. „Tavasszal mindenki otthon fog ülni, kovászt etet, és {hogyan1} tapsol az ablakból!” – mondta. Egy arra járó {foglalkozas1} megkérdezte, ivott-e valamit. „Csak {italt1}” – felelte. Ezután bevásárolt: vett {szam1} tekercs vécépapírt, egy zsák élesztőt és egy {mell1} {targyt1}. A pénztárnál idegességében {ige1}, az eladó pedig hívta a biztonsági őrt. A buszon valaki maszk nélkül köhögött, mire ő felkiáltott: „{^hang1}!” Egyedül {ember2} hallgatta végig, de csak azt kérdezte, mi az a Zoom. Végül feladta. Elment egy koncertre, megölelt {szam2} idegent, és {hely1} evett egy nagy adag {etelt1}. Amikor hazaért a jelenbe, a nappalijában egy {mell2} {allat1} ült, és mindenki úgy tett, mintha mindig is ott lakott volna.`],
+['Ébredés 3027-ben','Végállomás, kérem leszállni',
+`{^ember1} elaludt a buszon, és 3027-ben ébredt fel. Autók helyett {mell1} {targyak1} repkedtek az égen, a Balatont pedig feltöltötték {italval1}. Elsőként egy robot {foglalkozas1} jött oda hozzá, és {hogyan1} köszönt neki: „{^hang1}!” Ez a jövőben azt jelenti, hogy jó napot. Az iskolákban már csak {inf1} tanítanak. A fizetőeszköz {a:etel1}, egy pesti albérlet havi {szam1} tonna. A világot egy {mell2} {allat1} vezeti, és mindenki elégedett vele. A múzeumban külön vitrint kapott egy régi {targy1}, a felirat szerint „ismeretlen eredetű tárgy, talán {targyval1} együtt használták”. Mellette {ember2} viaszszobra állt. Az időutazó ezen annyira meglepődött, hogy {ige1}, és erre felébredt. A sofőr szólt, hogy végállomás. A zsebében {szam2} deka fizetőeszköz lapult.`],
+['A segítőkész mesterséges intelligencia','Remek kérdés!',
+`– Szia! A háztartási mesterséges intelligenciád vagyok. Miben segíthetek?
+– Szia, {ember1} vagyok. Mit főzzek vacsorára?
+– Remek kérdés! Javaslom {a:mell1} {etelt1}, {italval1} meglocsolva. Süsd {szam1} percig {hely1}.
+– Ez biztosan jó recept?
+– Igazad van, elnézést! Ez egy {targy1} használati utasítása volt.
+– Inkább írj a főnökömnek, hogy holnap nem megyek be.
+– Kész, el is küldtem: „Kedves {ember2}! Holnap nem megyek, mert {hogyan1} kell {inf1}. {^hang1}!”
+– Elküldted?!
+– Szívesen! Rendeltem neki {szam2} {mell2} {allatt1} is, a te kártyáddal.
+– Te nem is vagy intelligens!
+– Nagyon jó meglátás! Igazából egy {foglalkozas1} vagyok egy pincében, és {targyval1} gépelek. Segíthetek még valamiben?`],
+['Eladó családi ház','Csendes környék, közvetlenül az autópálya mellett',
+`Eladó egy {szam1} négyzetméteres, {mell1} családi ház csendes környéken, közvetlenül az autópálya mellett. A nappaliban beépített {targy1} van, a fürdőszobában folyó {ital1}, hideg és meleg. A konyhát frissen festettük {etelval1}. A kert végében egy {allat1} lakik, ő benne van az árban. A tető csak akkor ázik be, ha esik, fűteni {targyval1} lehet. Az előző tulajdonos {foglalkozas1} volt, és éjszakánként máig hallani, ahogy {hogyan1} suttogja: „{^hang1}!” Parkolni {hely1} lehet, ingyen. A szomszéd, {ember1}, kedves ember, legutóbb is csak {ige1}. Irányár {szam2} millió forint, de egy jó állapotú {targyt1} is beszámítunk. Alkudni lehet, {inf1} tilos. Érdeklődni este nyolc után lehet, {ember2} veszi fel a telefont.`],
+['Eladó használt autó','Megkímélt, csak kicsit füstöl',
+`Eladó garázsban tartott, {mell1} családi autó. Első tulajdonosa egy nyugdíjas {foglalkozas1} volt, aki csak vasárnap vezette, akkor is {hogyan1}. A kilométeróra szerint {szam1} kilométert futott, a felét tolatva. Száz kilométeren öt liter {ital1} a fogyasztása. Extrák: fűthető {targy1}, sötétített üvegek, a csomagtartóban egy {allat1}. Indításkor azt mondja: „{^hang1}!”, de ezt meg lehet szokni. A bal első ajtó csak {targyval1} nyílik. Az ülésen lévő folt {mell2} {etel1}, kitisztítható. Tavaly átment a műszaki vizsgán, a vizsgabiztos örömében {ige1}. Megtekinthető {hely1}, naponta {szam2} óra után. Cserébe elfogadok egy működő {targyt1} is. Próbaút közben kérem, ne tessék {inf1}! Keressék {ember1} nevét a kapucsengőn, {ember2} nem tud az eladásról.`],
+['Lakótársat keresünk','Kiadó szoba, valójában spájz',
+`Lakótársat keresünk! {^ember1} vagyok, {ember2} a másik lakó, és egy {mell1} albérletben élünk, {szam1} megállóra mindentől. A kiadó szoba valójában a spájz, de elfér benne egy matrac és egy {targy1}. Az előző lakó egy {foglalkozas1} volt, aki egy reggel {hogyan1} összepakolt, és azóta {hely1} él. Kérjük, ne hozz haza {allatt1}! A hűtőben {a:etel1} közös, {a:ital1} viszont {ember2} tulajdona. Takarítás hetente, {targyval1}. Este tíz után tilos {inf1}, mert az alsó szomszéd felkopog, és azt üvölti: „{^hang1}!” A bérleti díj havi {szam2} forint, plusz rezsi. A legutóbbi jelentkező a bemutatkozásnál {ige1}, és majdnem ő kapta meg a szobát. Előny, ha {mell2} vagy.`]
 ];
 const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],
 esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),

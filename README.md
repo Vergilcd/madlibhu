@@ -6,7 +6,7 @@ Madlib party játék helyi csatlakozással és pár ai generált sztorival
 [![A játék három képernyője: főoldal, QR-kódos csatlakozás és egy kész sztori](kepernyokep.png)](https://vergilcd.github.io/madlibhu/)
 
 
-## Szókitöltő partijáték v1.2.0
+## Szókitöltő partijáték v1.3.0
 
 Magyar Mad Libs játék társaságoknak, telefonra. Egyetlen fájl: `index.html`.
 

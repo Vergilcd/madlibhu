@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.0.0</title>
+<title>Szókitöltő partijáték v1.1.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>Mindenki kap pár kérdést: egy állat, egy étel, egy gyanús melléknév.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit, és ő felolvassa, mi lett a szavaitokból.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.0.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.1.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -2520,8 +2520,8 @@ hely:['Egy hely','Hol? Például: a kádban',['a padláson','a Tescóban','az as
 szam:['Egy szám','Számjegyekkel, például: 42',['3','17','99','365','1000','2']],
 hang:['Egy felkiáltás','Például: Hoppá',['Jujuj','Atyaég','Hajrá','Nyihaha','Ez nem az én cipőm','Kukurikú']]
 };
-// Három egymást követő sztori tartozik egy témához, a témák sorrendjében.
-const G=['Buli és ünnep','Krimi és rendkívüli hírek','Szerelem és sors','Munka és hivatal','Mese, űr, nyaralás'];
+// Témánként PER darab egymást követő sztori, a témák sorrendjében.
+const PER=5,G=['Buli és ünnep','Krimi és rendkívüli hírek','Szerelem és sors','Munka és hivatal','Mese, űr, nyaralás','Család és hétköznapok','Horror és rejtély','Sport, tévé, internet'];
 const S=[
 ['A nagy szilveszteri buli','Kik jöttek el, és mi került a poharakba',
 `{^ember1} idén {szam1} vendéget hívott szilveszterezni, de végül csak {ember2} jött el, meg egy {mell1} {allat1}. A svédasztalon {mell2} {etel1} és {szam2} tál {etel2} várta őket. {^ember2} már este nyolckor {hely1} {ige1}, miközben {a:allat1} {hogyan1} figyelte. Éjfélkor pezsgő helyett {ital1} került a poharakba, és mindenki egyszerre kiáltotta: „{^hang1}!” Hajnali háromkor a szomszéd is átjött egy szál {targyval1}, és csak annyit mondott: „Ilyen {mell3} bulit még életemben nem láttam.”`],
@@ -2529,18 +2529,40 @@ const S=[
 `Én, {ember1}, ünnepélyesen megfogadom, hogy 2027-ben minden reggel {szam1} percig fogok {inf1}, méghozzá {hely1}. Éjfél után soha többé nem eszem {mell1} {etelt1}. Végre megtanulok {inf2}, mert a jósnőm szerint egy {mell2} {foglalkozas1} veszett el bennem. A megspórolt pénzemből veszek egy {mell3} {targyt1}, és minden este {hogyan1} jó éjszakát kívánok neki. Ha bármelyik fogadalmamat megszegem, {ember2} hozzám vághat egy {targyt2}. Tanúm erre {a:mell4} {allat1}, aki végig józan volt.`],
 ['Titkos lencserecept','Gazdagságot hoz, vagy valami mást',
 `{^ember1} titkos újévi lencséje: Végy {szam1} kiló lencsét, és áztasd be egy éjszakára {hely1}. Pirítsd meg {a:mell1} {etelt1}, közben {hogyan1} kevergesd {targyval1}. Önts hozzá egy liter {mell2} {italt1}. Ha a konyhában megjelenik egy {allat1}, jó úton jársz. Főzd {szam2} percig, vagy amíg a fazék azt nem mondja, hogy „{^hang1}!” Díszítsd {etelval1}, és tálald melegen. Aki megeszi, egész évben {mell3} lesz, és állandóan {inf1} akar majd. {^ember2} tavaly három tányérral evett belőle, azóta {foglalkozas1}.`],
+['Karácsony a családdal','Ki mit talált a fa alatt',
+`Szenteste {ember1} díszítette a fát: csillag helyett {targyt1} tűzött a csúcsára, a szaloncukrokat pedig {mell1} {etelval1} töltötte meg. Hat órakor megszólalt a csengő, és {hogyan1} belépett egy {mell2} {allat1}, nyakában masnival. {^ember2} azt hitte, ő az ajándék, ezért örömében {ige1}. A Jézuska idén {szam1} csomagot hozott, de mindegyikben ugyanaz a {mell3} {targy1} volt. Vacsorára {etel1} került az asztalra, mert a halászlét valaki {hely1} felejtette. Lefekvés előtt a család körbeállta a fát, és ének helyett kórusban kiáltotta: „{^hang1}!” Azóta náluk minden évben kötelező {inf1}.`],
+['Születésnapi köszöntő','Beszéd, amit senki sem kért',
+`Drága {ember1}! Ma töltöd be a {szam1}. életévedet, és még mindig olyan {mell1} vagy, mint fiatalon. Emlékszem, amikor először találkoztunk {hely1}: te éppen {targyval1} hadonásztál, én pedig {hogyan1} néztelek. Azóta tudom, hogy veled {inf1} is élvezet. A barátaid összedobták az ajándékodat, ami nem más, mint egy {mell2} {targy1}, benne {szam2} {targy2}. A tortád {etelval1} van töltve, a tetejére {ember2} ültetett egy élő {allatt1}. Kívánom, hogy legyél mindig {mell3}, és sose fogyjon el nálad {a:ital1}! Emeljük poharunkat, és mondjuk együtt: „{^hang1}!”`],
 ['Rendkívüli híradó','Élő kapcsolás a szökött állathoz',
 `Megszakítjuk műsorunkat! Ma éjjel egy {mell1} {allat1} megszökött az állatkertből, és órákon át {hely1} {ige1}. A szemtanú, {ember1}, így nyilatkozott: „{^hang1}! Egyszer csak ott állt előttem, és {hogyan1} nézett rám. Volt nála {szam1} {targy1} is.” A hatóságok {targyval1} próbálják befogni, a műveletet egy {mell2} {foglalkozas1} irányítja. Aki meglátja az állatot, azonnal kezdjen el {inf1}! Végül az időjárás: éjjel {mell3} köd várható, helyenként {etel1} hullik az égből, a hőmérséklet {szam2} fok.`],
 ['Ki lopta el a pezsgőt?','Krimi negyed tizenkettőkor',
 `Negyed tizenkettőkor {ember1} felsikoltott: „{^hang1}! Eltűnt a pezsgő!” A helyszínen csak egy {mell1} {targy1} és néhány {mell2} lábnyom maradt. {^ember2}, a társaság legjobb nyomozója, nagyító helyett {targyt1} vett elő, és {hogyan1} körbeszaglászott. Az első gyanúsított egy {foglalkozas1} volt, aki azt állította, hogy egész este csak {ige1} {hely1}. A második gyanúsított, {ember3}, {szam1} tanút hozott magával, de mindegyik {allat1} volt. A pezsgő végül {hely2} került elő, {etelval1} letakarva. A tettes mindent beismert, és büntetésből reggelig kellett {inf1}.`],
 ['A század bankrablása','Egy majdnem tökéletes terv',
 `A terv egyszerű volt: {ember1} eltereli az őrök figyelmét, {ember2} pedig {targyval1} kinyitja a széfet. Pontban {szam1} órakor maszk helyett {etelt1} húztak a fejükre, és {hogyan1} besétáltak a bankba. „{^hang1}! Ez egy bankrablás!” – kiáltották. A pénztáros, egy {mell1} {foglalkozas1}, erre ijedtében {ige1}. A széfben pénz helyett csak {szam2} {mell2} {targy1} és egy alvó {allat1} volt. A menekülőautó sem indult be, mert valaki benzin helyett {italt1} töltött bele. A rendőrök végül {hely1} találtak rájuk, ahogy éppen a zsákmányt próbálták {hogyan2} elásni.`],
+['Tanúkihallgatás','Ki mit látott a kérdéses éjszakán',
+`– Neve, foglalkozása?
+– {^ember1}, {foglalkozas1}.
+– Hol volt a kérdéses éjszakán {szam1} órakor?
+– {^hely1}. Éppen {etelt1} ettem, amikor meghallottam, hogy valaki azt kiáltja: „{^hang1}!”
+– És mit látott?
+– Egy {mell1} alakot, aki {hogyan1} cipelt egy {targyt1}. A nyomában {szam2} {allat1} loholt.
+– Felismerné az illetőt?
+– Hogyne, {ember2} volt az! Csak ő tud ennyire {mell2} lenni.
+– És ön mit csinált?
+– Ijedtemben elkezdtem {inf1}, aztán {targyval1} eltorlaszoltam az ajtót.
+– Köszönöm, elmehet. De a {mell3} {targy1} itt marad bizonyítéknak.`],
+['Körözés','Aki látta, ne szóljon hozzá',
+`A rendőrség nagy erőkkel keresi azt a {mell1} tettest, aki tegnap {hely1} ellopott {szam1} {targyt1}. A gyanúsított beceneve {ember1}, civilben {foglalkozas1}. Különös ismertetőjele, hogy {hogyan1} jár, és mindig {mell2} {etel1} szaga van. Utoljára egy {mell3} {allat1} társaságában látták, amint éppen {ige1}. Figyelem, az illető {targyval1} van felfegyverkezve! Ha találkozik vele, ne kezdjen el {inf1}, mert azt kihívásnak veszi. A nyomravezető jutalma {szam2} liter {ital1}, amelyet {ember2} ad át ünnepélyes keretek között. Jelszó a bejelentéshez: „{^hang1}!”`],
 ['Vakrandi éjfélkor','Romantika, amennyire telik',
 `{^ember1} tegnap vakrandira ment, a találkozó {hely1} volt. A partnere, egy {mell1} {foglalkozas1}, virág helyett {szam1} szál {etelt1} hozott. „Olyan a szemed, mint egy {mell2} {targy1}” – súgta {hogyan1}. {^ember1} zavarában {ige1}, majd véletlenül leöntötte őt {italval1}. A pincér, {ember2}, eközben egy {mell3} {allatt1} sétáltatott az asztalok között. Éjfélkor egymás szemébe néztek, és egyszerre mondták ki: „{^hang1}!” Azóta boldogan élnek {hely2}, és van {szam2} gyönyörű {targy2} a nappalijukban.`],
 ['Társkereső hirdetés','Komoly kapcsolat, komolytalan szavak',
 `Szia, {ember1} vagyok, {szam1} éves, {mell1} {foglalkozas1}. Szabadidőmben szeretek {hely1} {inf1}, és szenvedélyesen gyűjtöm a különlegességeket: jelenleg {szam2} {targy1} van a hálószobámban. Az exem szerint {mell2} vagyok, de ő egy {allat1} miatt hagyott el, úgyhogy nem számít. Olyan társat keresek, aki {hogyan1} tud {inf2}, és nem zavarja, ha vacsorára megint {etel1} lesz. Az első randira egy {targyt1} hozz, én hozom {a:italt1}! Referenciám {ember2}, aki csak ennyit mondott rólam: „{^hang1}!” Jelige: {mell3} {allat2}.`],
 ['Nagy éves horoszkóp','Szerelem, pénz, szerencseállat',
 `A csillagok szerint {ember1} számára 2027 {mell1} év lesz. Januárban váratlanul betoppan egy {mell2} {foglalkozas1}, és mindent megváltoztat. Szerelem: a nagy Ő {hely1} várja, kezében egy {targy1}. Pénz: nyáron {szam1} forintot talál egy {mell3} {targy2} alatt. Egészség: ne egyen túl sok {etelt1}, különben {szam2} napig csak {inf1} tud majd. Szerencseállata {a:allat1}, szerencsés italát, vagyis {a:italt1}, {hogyan1} kell fogyasztania. Ha bajba kerül, elég ennyit mondania: „{^hang1}!”`],
+['Szerelmes levél','Illatosított papíron, helyesírási hibák nélkül',
+`Egyetlen {ember1}! Amióta megláttalak {hely1}, nem tudok sem enni, sem {inf1}. A hajad selymes, mint egy {mell1} {allat1}, a mosolyod pedig ragyog, akár egy frissen mosott {targy1}. Éjszakánként {szam1} alkalommal felébredek, és {hogyan1} suttogom a neved. Tegnap annyira hiányoztál, hogy {etelval1} írtam ki a nevedet a járdára, mire egy {mell2} {foglalkozas1} megbüntetett. Ha te is szeretsz, tegyél ki az ablakba egy {targyt1}. Ha nem, akkor kénytelen leszek {ember2} karjaiban vigaszt keresni. Csókol {szam2} csókkal: a te {mell3} hódolód. Utóirat: {hang1}!`],
+['Esküvői beszéd','A tanú már a harmadik pohárnál tart',
+`Kedves násznép! {^ember1} vagyok, a tanú, és ígérem, hogy csak {szam1} percig fogok beszélni. A vőlegény régen {mell1} ember volt: egész nap {hely1} ült, és csak {etelt1} evett. Aztán megismerte a menyasszonyt, aki akkoriban {foglalkozas1} volt, és azonnal elkezdett {inf1}. A lánykérés sem ment simán, mert gyűrű helyett {targyt1} húzott elő a zsebéből. A menyasszony {hogyan1} ránézett, és csak annyit mondott: „{^hang1}!” Ezt mindenki igennek vette. Nászajándékba {ember2} egy {mell2} {allatt1} hozott, úgyhogy a nászúton már hárman lesznek. Kívánok nektek {szam2} boldog évet és sok {mell3} gyereket! Most pedig igyunk, a pohárban {ital1} van!`],
 ['Állásinterjú','Hol látja magát öt év múlva?',
 `– Jó napot, {ember1} vagyok, és {a:mell1} {foglalkozas1} állásra jelentkezem.
 – Üdvözlöm! Meséljen a tapasztalatairól!
@@ -2554,12 +2576,59 @@ const S=[
 `Kedves Kollégák! Örömmel jelentem be, hogy hétfőtől {ember1} az új főnök, mert az előző {hely1} felejtette a laptopját, és {hogyan1} felmondott. Mostantól minden értekezlet elején {szam1} percig kötelező {inf1}. A kávéautomatából átmenetileg csak {mell1} {ital1} folyik, a szerelő, egy {mell2} {foglalkozas1}, már úton van. Megkérem azt, aki a hűtőben {etelt1} tárol {szam2} hónapja, hogy vigye haza, mert tegnap magától {ige1}. A hónap dolgozója {ember2}, jutalma egy {targy1}. Aki nem ért egyet, panaszát {targyval1} együtt dobja be a postaládába. A csapatépítőn mindenkit vár {a:mell3} {allat1}! Jelmondatunk továbbra is: „{^hang1}!”`],
 ['Panaszlevél a szomszédtól','Tisztelt Közös Képviselő!',
 `Tisztelt Közös Képviselő! Felháborodva jelentem, hogy tegnap éjjel {a:szam1}. emeleten valaki hajnalig {ige1}. Átmentem szólni, de az ajtót egy {mell1} {foglalkozas1} nyitotta ki, a fején egy {targy1} volt. Odabent {ember1} éppen {allatval1} keringőzött, {ember2} pedig {hogyan1} kente be a csillárt {etelval1}. Amikor csendet kértem, {szam2} ember egyszerre üvöltötte: „{^hang1}!” A lépcsőházban azóta is {mell2} {etel1} szaga terjeng, a liftben pedig {targyak1} hevernek. Kérem, szólítsa fel őket, hogy legközelebb {hely1} bulizzanak, vagy legalább hívjanak meg engem is. Üdvözlettel: {ember3}, {a:mell3} szomszéd`],
+['Hívás az ügyfélszolgálatra','A beszélgetést rögzítjük, sajnos',
+`– Üdvözlöm, {ember1} vagyok, miben segíthetek?
+– Jó napot! Vettem önöknél egy {targyt1}, de amikor bekapcsoltam, {ige1}, aztán {mell1} {ital1} folyt belőle.
+– Megpróbálta már {hogyan1} ki- és bekapcsolni?
+– {^szam1} alkalommal! Utána a mellé kapott {targy1} annyit mondott: „{^hang1}!”
+– Ez teljesen normális. Kérem, kenje be {etelval1}, és tartsa {hely1} egy éjszakára.
+– És ha az sem segít?
+– Akkor kiküldjük a kollégánkat, {ember2} személyében. Ő eredetileg {foglalkozas1}, de {targyval1} bármit megjavít.
+– Mennyibe fog ez kerülni?
+– {^szam2} forintba és egy {mell2} {allat1} örökbefogadásába.
+– Rendben, addig megpróbálok {inf1}.`],
+['Hibajegy az informatikának','Sürgős, tegnapra kellene',
+`Tisztelt Informatika! A gépem reggel óta {mell1}. Amikor megnyitom a leveleimet, a képernyőn megjelenik egy {mell2} {allat1}, és {hogyan1} bámul rám. {^ember1} szerint vírus, de szerintem csak {etel1} került a billentyűzetbe. Próbáltam {targyval1} megütögetni, erre a nyomtató kiadott {szam1} oldalt, mindegyiken csak ennyi állt: „{^hang1}!” Azóta az egész osztály {hely1} dolgozik. A jelszavam továbbra is {targy1}{szam2}, ezt mindenkinek elmondtam, hogy biztosan ne felejtsem el. Kérem, küldjenek valakit, lehetőleg ne {ember2} jöjjön, mert ő legutóbb csak {ige1}. Köszönettel: egy {mell3} {foglalkozas1} a harmadikról`],
 ['Az elátkozott királyfi','Egyszer volt, hol nem volt',
 `Egyszer volt, hol nem volt, {szam1} tengeren is túl élt egy {mell1} királyfi, akit úgy hívtak, hogy {ember1}. Egy gonosz {foglalkozas1} megátkozta: nappal ember volt, éjjel viszont {mell2} {allat1}. Az átkot csak az törhette meg, aki {hely1} talál egy arany {targyt1}, és {hogyan1} megcsókolja. Elindult hát a legbátrabb hős, {ember2}, tarisznyájában {etelval1} és egy kulacsnyi {italval1}. Útközben egy háromfejű {allat2} állta el az útját, de ő addig {ige1}, amíg a szörny elaludt. Amikor az átok megtört, az egész királyság felkiáltott: „{^hang1}!” Hét nap és hét éjjel ettek, ittak, és aki nem hiszi, annak {szam2} évig kell {inf1}.`],
 ['Az első magyar a Marson','Houston, baj van',
 `{^ember1}, az első magyar a Marson, {szam1} napig utazott egy {mell1} űrhajóban. A fedélzeten csak {etel1} volt enni, a kormányt pedig {a:targy1} helyettesítette. Leszálláskor a kapitány {hogyan1} kilépett, és kimondta a történelmi szavakat: „{^hang1}!” A bolygón azonban már várta valaki: egy {mell2}, zöld {allat1}, aki {targyval1} integetett. Kiderült, hogy a marslakók mind {szam2} lábúak, {italval1} fűtenek, és a kedvenc időtöltésük {hely1} {inf1}. A földi irányításnál {ember2} annyira meghatódott, hogy {ige1}. A küldetés sikeres volt, de az űrhajót azóta is egy {mell3} {foglalkozas1} vezeti.`],
 ['Szállásértékelés','Egy csillag, mert nullát nem lehet adni',
-`Egy csillag, mert nullát nem lehet adni! A szállást {ember1} ajánlotta, azóta nem beszélünk. A tengerre néző szoba valójában {hely1} volt, az ágyban pedig egy {mell1} {allat1} aludt. A recepciós, egy {mell2} {foglalkozas1}, a panaszunkra csak ennyit mondott: „{^hang1}!”, aztán {hogyan1} távozott. A svédasztalon {szam1} napon át {etel1} volt, {italval1} leöntve. A zuhanyból {mell3} {ital1} folyt, törölköző helyett {targyt1} kaptunk. Az animátor, {ember2}, minden hajnalban {targyval1} ébresztett minket, és kötelező volt {inf1}. Összességében {szam2} éjszakát maradtunk, és jövőre is visszamegyünk.`]
+`Egy csillag, mert nullát nem lehet adni! A szállást {ember1} ajánlotta, azóta nem beszélünk. A tengerre néző szoba valójában {hely1} volt, az ágyban pedig egy {mell1} {allat1} aludt. A recepciós, egy {mell2} {foglalkozas1}, a panaszunkra csak ennyit mondott: „{^hang1}!”, aztán {hogyan1} távozott. A svédasztalon {szam1} napon át {etel1} volt, {italval1} leöntve. A zuhanyból {mell3} {ital1} folyt, törölköző helyett {targyt1} kaptunk. Az animátor, {ember2}, minden hajnalban {targyval1} ébresztett minket, és kötelező volt {inf1}. Összességében {szam2} éjszakát maradtunk, és jövőre is visszamegyünk.`],
+['Kalózok kincse','Tizenöt ember egy láda valamin',
+`A hírhedt kalózkapitány, {ember1}, {szam1} éve kereste a legendás kincset. Hajóját {a:mell1} {targy1} névre keresztelte, papagáj helyett pedig egy {allat1} ült a vállán. A legénység {etelt1} evett és {italt1} ivott, viharban pedig {hogyan1} énekelt. Egy nap a kormányos, {ember2}, felkiáltott: „{^hang1}! Föld a láthatáron!” A térkép szerint a kincs {hely1} volt elásva, ezért nekiálltak {targyval1} ásni. A ládában arany helyett {szam2} {mell2} {targy2} lapult, meg egy cetli: „Előbb kellett volna {inf1}.” A kapitány bánatában {ige1}, majd visszavonult, és azóta {mell3} {foglalkozas1} egy kis halászfaluban.`],
+['A sárkány, aki nem akart harcolni','Mese felnőtteknek is',
+`Volt egyszer egy {szam1} fejű sárkány, aki {hely1} lakott, és utált harcolni. Tűz helyett {ital1} jött a szájából, szabadidejében pedig {inf1} szeretett. Egy nap kihívta párbajra a rettenthetetlen lovag, {ember1}, akinek kard helyett {targy1} volt a kezében, a lova pedig valójában egy {mell1} {allat1} volt. „{^hang1}!” – üvöltötte a lovag, és {hogyan1} rohamra indult. A sárkány megijedt, és megkínálta {mell2} {etelval1}. A lovagnak annyira ízlett, hogy {szam2} tányérral evett. A királylány, {ember2}, közben megszökött egy {foglalkozas1} oldalán, mert ő sem ért rá a végtelenségig. A sárkány és a lovag azóta közösen árulnak {etelt2} a vásárban, és nagyon {mell3} életet élnek.`],
+['Vasárnapi ebéd a nagyinál','Egyél még, olyan sovány vagy!',
+`A nagymama már hajnali {szam1} óra óta főzött, amikor a család befutott. „Egyél még, olyan {mell1} vagy!” – mondta, és {ember1} tányérjára {hogyan1} rápakolt {szam2} adag {etelt1}. A levesben úszott egy {targy1}, de senki nem mert szólni. A nagypapa eközben {hely1} aludt, és álmában időnként azt kiáltotta: „{^hang1}!” Desszertnek {mell2} {etel2} volt, {italval1} leöntve. {^ember2} titokban az asztal alatt etette a kutyát, csak később derült ki, hogy az nem kutya, hanem egy {mell3} {allat1}. Ebéd után mindenki {ige1}, majd hazafelé kaptak még egy dobozban {etelt2} és egy kinőtt {targyt1}, mert az még jó lesz valamire.`],
+['Szülői értekezlet','A tanár úr beszélni szeretne önnel',
+`Tisztelt szülők! A gyerekek idén nagyon {mell1} csoportot alkotnak. Külön kiemelném a kis {ember1} esetét, aki {hely1} rendszeresen {inf1} próbál, és uzsonnára mindig {mell2} {etelt1} hoz. A múlt héten behozott egy {allatt1} is, amely {ige1}, majd megette {szam1} gyerek házi feladatát. A testnevelésórát mostantól egy {foglalkozas1} tartja, aki labda helyett {targyval1} dolgozik. Az osztálykirándulás ára fejenként {szam2} forint és egy {targy1}. {^ember2} anyukája kérdezte, hogy kötelező-e {hogyan1} énekelni az évzárón. Igen. Az osztály jelmondata, amit a gyerekek maguk választottak: „{^hang1}!” Köszönöm a figyelmet, a büfében {ital1} kapható.`],
+['Családi autóút','Ott vagyunk már?',
+`Reggel {szam1} órakor indultunk volna, de {ember1} otthon felejtette {a:targyt1}. A csomagtartóba így is csak {hogyan1} fértek be {a:targyak1}. A hátsó ülésen egy {mell1} {allat1} lihegett, a navigáció pedig egyszer csak közölte: „{^hang1}! Forduljon vissza, ahol lehetséges!” Az első pihenőnél mindenki {mell2} {etelt1} evett, amitől {ember2} a következő {szam2} kilométeren végig {ige1}. A dugóban egy {foglalkozas1} kopogtatott be az ablakon, és {targyt2} akart eladni. Végül nem a tengerhez, hanem egy {mell3} parkolóba érkeztünk, a szállásunk pedig {hely1} volt. Jövőre inkább otthon maradunk {inf1}.`],
+['Lakásfelújítás','Két hét alatt kész, mondta a mester',
+`A mester, {ember1}, azt ígérte, hogy {szam1} nap alatt kész lesz a fürdőszoba. Ennek már {szam2} hónapja. Az első napon {targyval1} leverte a csempét, aztán kiderült, hogy a falban egy {mell1} {allat1} lakik. A csapból azóta {ital1} folyik, a villanyt pedig csak úgy lehet felkapcsolni, ha valaki azt kiáltja: „{^hang1}!” A segédje, egy {mell2} {foglalkozas1}, a glettet {etelval1} keverte ki, és munka közben {hogyan1} fütyörészett. A kád {hely1} kapott helyet, mert ott jobban mutat. Amikor {ember2} megkérdezte, mikor lesz kész, a mester csak {ige1}. A végszámlán egy {mell3} {targy1} is szerepel, de azt senki nem látta.`],
+['Reggeli csúcs a buszon','Kérjük, az ajtóknál ne álljanak meg',
+`A reggeli buszon {szam1} ember szorongott, amikor felszállt {ember1}, hóna alatt egy {mell1} {targyt1} szorongatva. Mellette egy {foglalkozas1} {mell2} {etelt1} evett, amelynek illata lassan elérte a sofőrt is. A következő megállónál egy {allat1} is felszállt, {hogyan1} lyukasztott, majd leült az egyetlen szabad helyre. „{^hang1}! Jegyeket, bérleteket!” – kiáltotta az ellenőr, {ember2}. Akinek nem volt jegye, annak büntetésből {inf1} kellett, vagy fizetnie {szam2} forintot. A kanyarban mindenki {ige1}, valaki pedig leöntötte a többieket {italval1}. Végül a busz {hely1} állt meg, ami nem volt a menetrendben, de addigra már mindenkinek {mell3} kedve volt.`],
+['Éjszaka a kastélyban','Ne menjetek le a pincébe',
+`Viharos éjszaka volt, amikor {ember1} és {ember2} menedéket keresett az elhagyatott kastélyban. Az ajtót egy {mell1} {foglalkozas1} nyitotta ki, kezében egy {targyval1}, és {hogyan1} betessékelte őket. Vacsorára {etelt1} kaptak, a pohárban pedig gyanúsan {mell2} {ital1} gőzölgött. Éjfélkor {szam1} kongatás után megszólalt egy hang: „{^hang1}!” A tükörben egy {allat1} jelent meg, pedig a szobában senki nem volt. A pincében {szam2} koporsó állt, mindegyikben egy {mell3} {targy1}. A szellem végül {hely1} várta őket, és csak egyetlen kívánsága volt: valaki tanítsa meg végre {inf1}. Reggelre a kastély eltűnt, a számlát viszont otthagyták.`],
+['A szellemirtók','Hívjon, ha a hűtő visszabeszél',
+`A szellemirtók {szam1} perc alatt kiértek a helyszínre, ahol egy {mell1} kísértet {hely1} ijesztgette a lakókat. {^ember1}, a csapat vezetője, bekapcsolta a szellemérzékelőt, ami valójában egy átalakított {targy1} volt. „{^hang1}!” – hörögte a szellem, és mindenkit beterített {mell2} {etelval1}. {^ember2} ijedtében {ige1}, a csapat {foglalkozas1} tagja viszont {hogyan1} közelebb lépett. Kiderült, hogy a szellem életében {allatt1} tenyésztett, és addig nem nyugszik, amíg vissza nem kapja {a:targyt1}. A csapat végül {targyval1} csalta csapdába. A számla {szam2} forint volt, plusz a kiszállás. A lakásban azóta csak a {mell3} szag maradt, és éjszakánként valaki halkan próbál {inf1}.`],
+['Vámpír a szomszédban','Csak kölcsönkérni jött egy kis cukrot',
+`{^ember1} már hetek óta gyanakodott az új szomszédra. Napközben sosem látta, éjjel viszont {hogyan1} közlekedett {hely1}, és mindig {italt1} kortyolgatott. Egy este becsöngetett: „{^hang1}! Kölcsön tudna adni egy {targyt1}?” A fogai {mell1} fényben csillogtak, a köpenye alól pedig egy {allat1} kandikált ki. {^ember2} azt tanácsolta, hogy fokhagyma helyett {mell2} {etelval1} védekezzenek ellene. Bekenték vele az ajtót, de a vámpír csak {ige1}, és kért még {szam1} adagot. Kiderült, hogy egyszerű {foglalkozas1}, aki éjszakai műszakban dolgozik, és {szam2} éve nem volt a tengeren. Azóta jóban vannak, és minden pénteken {mell3} hangulatban közösen szoktak {inf1}.`],
+['Idegenek a kukoricásban','Szemtanúk szerint nem traktor volt',
+`Hajnali {szam1} órakor vakító fény jelent meg a kukoricás felett. {^ember1} éppen {hely1} volt, amikor egy {mell1} űrhajó {hogyan1} leszállt, és kilépett belőle {szam2} lény. A fejük olyan volt, mint egy {targy1}, a bőrük pedig {mell2}, akár {a:etel1}. A vezérük magasba emelte {a:targyt1}, és így szólt: „{^hang1}!” Ezt később egy {foglalkozas1} úgy fordította le, hogy békével jöttek, és kérnek egy kis {italt1}. Cserébe elvitték a falu egyetlen {allatt1}, és megtanították a helyieket {inf1}. {^ember2} azt állítja, hogy őt is elrabolták, de a családja szerint csak a kocsmában {ige1}. A kukoricásban azóta egy óriási, {mell3} ábra látható.`],
+['Az elátkozott mosógép','Minden zokninak ára van',
+`A mosógépet {ember1} vette használtan, {szam1} forintért, egy {mell1} {foglalkozas1} hirdetésére. Az első mosásnál még csak a zoknik tűntek el. A másodiknál viszont a ruhák helyett {targyak1} kerültek elő a dobból, a harmadiknál pedig egy eleven {allat1}. Centrifugáláskor a gép {hogyan1} suttogta: „{^hang1}!” {^ember2} megpróbálta {targyval1} kinyitni, de a gép {ige1}, és {mell2} {italval1} köpte le. A használati utasítás {szam2}. oldalán ez állt: „Teliholdkor etesse meg {etelval1}, és tilos előtte {inf1}!” Végül {hely1} ásták el. Másnap reggel mégis ott állt a fürdőszobában, tisztán, {mell3} illattal, és a kijelzőjén már csak egy perc volt hátra.`],
+['Élő közvetítés a döntőről','Ilyet még nem látott a stadion',
+`Jó estét kívánok, kedves nézőink! Telt ház van, {szam1} szurkoló várja {hogyan1} a kezdést. A hazaiak kapuját ma {ember1} védi, aki civilben {foglalkozas1}, kesztyű helyett pedig {targyt1} visel. Már támadnak is! {^ember2} elfutott a szélen, cselezett, {ige1}, aztán kapura lőtt… de a labdát elkapta egy {mell1} {allat1}! „{^hang1}!” – zúgja a lelátó. A bíró {targyval1} jelzi a szabálytalanságot, a kispadon {mell2} {etelt1} osztogatnak. A félidőben a csapat {hely1} pihent, és az edző utasítására elkezdtek {inf1}. A végeredmény {szam2} : 0, a győztesek pedig kupa helyett egy {mell3} {targyt2} emelhetnek a magasba. Pezsgő helyett {ital1} folyik!`],
+['Főzőműsor élőben','A zsűri már a mentőt hívja',
+`Üdvözlöm önöket a konyhában! Mai vendégünk {ember1}, a világhírű {foglalkozas1}, aki {mell1} {etelt1} készít nekünk. Első lépésként fogjunk egy {targyt1}, és {hogyan1} melegítsük elő {szam1} fokra. Öntsük fel egy liter {italval1}, majd {targyval1} verjük habosra. Ha azt halljuk, hogy „{^hang1}!”, akkor vehetjük is le a tűzről. Titkos hozzávalónk a {mell2} {etel2}, amelyet a séf saját kezűleg gyűjtött {hely1}. A zsűri tagja, {ember2}, az első falat után {ige1}, majd {szam2} pontot adott a tízből. A maradékot egy {allat1} ette meg, azóta {mell3} és nem hajlandó hazamenni. Jövő héten megmutatjuk, hogyan kell sütés közben {inf1}!`],
+['A végső főellenség','Mentettél előtte?',
+`{^ember1} {szam1} órája játszott megállás nélkül, amikor végre elérte a végső főellenséget. Az óriási, {mell1} {allat1} {hely1} várta, és {hogyan1} felordított: „{^hang1}!” A hős tárgylistájában már csak egy {mell2} {targy1}, {szam2} adag {etel1} és némi {ital1} maradt. Gyorsan felvette a legerősebb páncélját, amit még egy {foglalkozas1} kovácsolt neki, és {targyval1} támadásba lendült. {^ember2} a kanapéról osztotta a tanácsokat: „Kezdj el {inf1}, attól lefagy!” A főellenség {ige1}, majd robbanás helyett konfettivé változott. Jutalmul egy legendás {targyt1} dobott, amely mindenkit {mell3} hangulatba hoz. Ekkor ment el az áram, és persze nem volt mentés.`],
+['Egy influenszer napja','Ne felejtsetek el feliratkozni',
+`Sziasztok, drágáim, itt {ember1}! {^hang1}, de rég jelentkeztem! Sokan kérdeztétek, mitől ilyen {mell1} a bőröm: minden reggel {etelval1} kenem be, aztán {szam1} percig {hogyan1} mosolygok a tükörbe. Ezt egy igazi {foglalkozas1} ajánlotta, úgyhogy biztosan működik. A mai videót egy {mell2} {targy1} támogatja, a kuponkódom pedig {allat1}{szam2}. Reggelire {mell3} {etelt1} ettem, hozzá frissen facsart {italt1} ittam, aztán {hely1} forgattam egy új táncot, közben a kamerás, {ember2}, sajnos {ige1}. Írjátok meg kommentben, hogy ti is szoktatok-e {inf1}! A nyertesnek küldök egy dedikált {targyt1}. Puszi, és ne felejtsetek el feliratkozni!`],
+['Teleshop hajnali háromkor','De ez még nem minden!',
+`Önnek is elege van abból, hogy otthon minden {mell1}? Itt a megoldás: a forradalmi {targy1}, amely {hogyan1} szeletel, takarít, és közben még {inf1} is tud! {^ember1}, elégedett vásárlónk így nyilatkozott: „{^hang1}! Mióta megvettem, a férjem {foglalkozas1} lett, a macskánk pedig egy {allat1}!” Az eszköz {hely1} is használható, és akár {mell2} {italval1} is működik. Ha most telefonál, adunk mellé ajándékba {szam1} adag {etelt1} és egy {targyt1}. De ez még nem minden! Az első hívóhoz személyesen kimegy {ember2}, és {targyval1} üzembe helyezi. Az ára nem százezer, nem ötvenezer, hanem csak {szam2} forint! Hívjon most, a készlet {mell3}!`]
 ];
 const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],
 esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
@@ -2568,7 +2637,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // a/az: magánhangzó előtt, valamint 5..., 1, 1000, 1000000 stb. előtt "az"
 const art=s=>{const d=(s.match(/^\d+/)||[''])[0];
  return d?(d[0]==='5'||(d[0]==='1'&&d.length%3===1)?'az':'a'):/^[aáeéiíoóöőuúüű]/i.test(s)?'az':'a'};
-const KEY='szokitolto-web-1';
+const KEY='szokitolto-web-2';
 let st={v:'home',names:[],s:0,order:[],w:{},i:0,secret:false,one:false,turn:0,seen:[],mode:'solo',me:Math.random().toString(36).slice(2,12),nick:'',rk:'',sent:'',room:''};
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -2622,7 +2691,7 @@ function confetti(){
  setTimeout(()=>$('conf').innerHTML='',6500);
 }
 
-$('cards').innerHTML=G.map((g,k)=>`<section><h2>${g}</h2><div>${S.slice(k*3,k*3+3).map((s,i)=>`<button data-s="${k*3+i}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')}</div></section>`).join('');
+$('cards').innerHTML=G.map((g,k)=>`<section><h2>${g}</h2><div>${S.slice(k*PER,k*PER+PER).map((s,i)=>`<button data-s="${k*PER+i}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')}</div></section>`).join('');
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)begin(+b.dataset.s)};
 $('lucky').onclick=$('another').onclick=surprise;
 $('same').onclick=()=>begin(st.s);
@@ -2641,7 +2710,7 @@ const go=v=>{st.v=v;if(v==='multi')drawJoin();show();scrollTo(0,0)};
 $('quit').onclick=$('menu').onclick=()=>{if(st.mode==='live'||hashRoom())leave(true);go('home')};
 document.querySelectorAll('.home').forEach(b=>b.onclick=$('menu').onclick);
 $('toSolo').onclick=()=>go('solo');
-const storyOpts='<option value="-1">Meglepetés</option>'+G.map((g,k)=>`<optgroup label="${g}">${S.slice(k*3,k*3+3).map((s,i)=>`<option value="${k*3+i}">${s[0]}</option>`).join('')}</optgroup>`).join('');
+const storyOpts='<option value="-1">Meglepetés</option>'+G.map((g,k)=>`<optgroup label="${g}">${S.slice(k*PER,k*PER+PER).map((s,i)=>`<option value="${k*PER+i}">${s[0]}</option>`).join('')}</optgroup>`).join('');
 // Mesélés: összerakja a szavakat, a hiányzókat ötletekkel tölti ki
 function tell(all){
  const w={},ids=mix(st.s,1);for(const id of ids)w[id]=all[id]||pick(T[id.slice(0,-1)][2]);
@@ -2690,7 +2759,7 @@ function wire(c){
 }
 async function enter(room){
  st.room=room;const k=room.slice(1);
- base='szokitolto/'+[...(await sha('t'+k)).slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
+ base='szokitolto2/'+[...(await sha('t'+k)).slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
  aes=await crypto.subtle.importKey('raw',await sha('k'+k),'AES-GCM',false,['encrypt','decrypt']);
  game=null;pl={};history.replaceState(null,'','#r'+room);
 }

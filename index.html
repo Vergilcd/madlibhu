@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.1.1</title>
+<title>Szókitöltő partijáték v1.2.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.1.1</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.2.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -2511,7 +2511,7 @@ etel:['Egy étel','Mi? Például: pacalpörkölt',['franciasaláta','kocsonya','
 etelt:['Egy étel (mit?)','Például: pacalpörköltet',['kocsonyát','virslit','tejbegrízt','savanyú káposztát','májkrémet']],
 etelval:['Egy étel (mivel?)','Például: pacalpörkölttel',['kocsonyával','virslivel','tejszínhabbal','franciasalátával','májkrémmel']],
 ital:['Egy folyadék','Mi? Például: uborkalé',['ablakmosó','húsleves','kakaó','hígított szörp','kovászos uborka leve']],
-italt:['Egy folyadék (mit?)','Például: uborkalevet',['ablakmosót','húslevest','kakaót','szörpöt','fagyállót']],
+italt:['Egy folyadék (mit?)','Például: uborkalevet',['ablakmosót','húslevest','kakaót','szörpöt','mosogatóvizet']],
 italval:['Egy folyadék (mivel?)','Például: uborkalével',['húslevessel','kakaóval','forralt borral','mustárral']],
 ige:['Egy ige, múlt időben','Mit csinált? Például: horkolt',['tangózott','csuklott','jódlizott','fókamozgásban kúszott','sírva kacagott','bukfencezett']],
 inf:['Egy ige, -ni végződéssel','Mit kell csinálni? Például: horkolni',['jódlizni','bukfencezni','hastáncolni','nyeríteni','hulahoppozni','szteppelni']],
@@ -2520,8 +2520,17 @@ hely:['Egy hely','Hol? Például: a kádban',['a padláson','a Tescóban','az as
 szam:['Egy szám','Számjegyekkel, például: 42',['3','17','99','365','1000','2']],
 hang:['Egy felkiáltás','Például: Hoppá',['Jujuj','Atyaég','Hajrá','Nyihaha','Ez nem az én cipőm','Kukurikú']]
 };
-// Témánként PER darab egymást követő sztori, a témák sorrendjében.
-const PER=5,G=['Buli és ünnep','Krimi és rendkívüli hírek','Szerelem és sors','Munka és hivatal','Mese, űr, nyaralás','Család és hétköznapok','Horror és rejtély','Sport, tévé, internet'];
+// Témák és a sztorijaik sorszáma. Új sztori mindig az S lista VÉGÉRE kerüljön: a telefonok sorszámmal hivatkoznak rájuk,
+// így egy frissítés közben futó játék sem keveredik össze.
+const G=[['Buli és ünnep',[0,1,2,3,4]],
+['Krimi és rendkívüli hírek',[5,6,7,8,9,40,41,42,43]],
+['Szerelem és sors',[10,11,12,13,14]],
+['Munka és hivatal',[15,16,17,18,19]],
+['Mese, űr, nyaralás',[20,21,22,23,24]],
+['Család és hétköznapok',[25,26,27,28,29]],
+['Horror és rejtély',[30,31,32,33,34]],
+['Sport, tévé, internet',[35,36,37,38,39]],
+['Mentők és segélyhívás',[44,45,46,47,48]]];
 const S=[
 ['A nagy szilveszteri buli','Kik jöttek el, és mi került a poharakba',
 `{^ember1} idén {szam1} vendéget hívott szilveszterezni, de végül csak {ember2} jött el, meg egy {mell1} {allat1}. A svédasztalon {mell2} {etel1} és {szam2} tál {etel2} várta őket. {^ember2} már este nyolckor {hely1} {ige1}, miközben {a:allat1} {hogyan1} figyelte. Éjfélkor pezsgő helyett {ital1} került a poharakba, és mindenki egyszerre kiáltotta: „{^hang1}!” Hajnali háromkor a szomszéd is átjött, {targyval1} a kezében, és csak annyit mondott: „Ilyen {mell3} bulit még életemben nem láttam.”`],
@@ -2628,7 +2637,44 @@ const S=[
 ['Egy influenszer napja','Ne felejtsetek el feliratkozni',
 `Sziasztok, drágáim, itt {ember1}! {^hang1}! De rég jelentkeztem! Sokan kérdeztétek, mitől ilyen {mell1} a bőröm: minden reggel {etelval1} kenem be, aztán {szam1} percig {hogyan1} mosolygok a tükörbe. Ezt egy igazi {foglalkozas1} ajánlotta, úgyhogy biztosan működik. A mai videót egy {mell2} {targy1} támogatja, a kuponkódom pedig {allat1}{szam2}. Reggelire {mell3} {etelt1} ettem, hozzá frissen facsart {italt1} ittam, aztán {hely1} forgattam egy új táncot, közben a kamerás, {ember2}, sajnos {ige1}. Írjátok meg kommentben, hogy ti is szoktatok-e {inf1}! A nyertesnek küldök egy dedikált {targyt1}. Puszi, és ne felejtsetek el feliratkozni!`],
 ['Teleshop hajnali háromkor','De ez még nem minden!',
-`Önnek is elege van abból, hogy otthon minden {mell1}? Itt a megoldás: a forradalmi {targy1}, amely {hogyan1} szeletel, takarít, és közben még {inf1} is tud! {^ember1}, elégedett vásárlónk így nyilatkozott: „{^hang1}! Mióta megvettem, a párom {foglalkozas1} lett, a macskánk pedig egy {allat1}!” Az eszköz {hely1} is használható, és akár {mell2} {italval1} is működik. Ha most telefonál, adunk mellé ajándékba {szam1} adag {etelt1} és egy {targyt1}. De ez még nem minden! Az első hívóhoz személyesen kimegy {ember2}, és {targyval1} üzembe helyezi. Az ára nem százezer, nem ötvenezer, hanem csak {szam2} forint! Hívjon most, a készlet {mell3}!`]
+`Önnek is elege van abból, hogy otthon minden {mell1}? Itt a megoldás: a forradalmi {targy1}, amely {hogyan1} szeletel, takarít, és közben még {inf1} is tud! {^ember1}, elégedett vásárlónk így nyilatkozott: „{^hang1}! Mióta megvettem, a párom {foglalkozas1} lett, a macskánk pedig egy {allat1}!” Az eszköz {hely1} is használható, és akár {mell2} {italval1} is működik. Ha most telefonál, adunk mellé ajándékba {szam1} adag {etelt1} és egy {targyt1}. De ez még nem minden! Az első hívóhoz személyesen kimegy {ember2}, és {targyval1} üzembe helyezi. Az ára nem százezer, nem ötvenezer, hanem csak {szam2} forint! Hívjon most, a készlet {mell3}!`],
+['Az eltűnt férj esete','Magánnyomozó, esőkabát, rossz idő',
+`Esett az eső, amikor egy {mell1} nő lépett az irodámba. {^ember1} vagyok, magánnyomozó, régebben {foglalkozas1}. „Segítsen, eltűnt a férjem!” – mondta, és {hogyan1} leült az asztalomra. Töltöttem magamnak egy pohár {italt1}, és felírtam a részleteket: a férfit utoljára {hely1} látták, {szam1} {targy1} társaságában. A nyomok {ember2} lakásához vezettek. Az ajtó nyitva volt, az asztalon {mell2} {etel1} gőzölgött, a falon pedig egy üzenet állt: „{^hang1}!” A férj a szekrényben ült. Már {szam2} napja bujkált ott, mert otthon neki kellett volna {inf1}. A nő {targyval1} fizetett, én pedig hazamentem, és megetettem {a:allatt1}.`],
+['Zsarolólevél','Újságból kivágott betűkkel',
+`Nálunk van {a:targy1}! Ha viszont akarja látni, tegyen {szam1} adag {etelt1} egy {mell1} táskába, és {szam2} órakor vigye oda, ahol senki sem keresné: {hely1}. Egyedül jöjjön, legfeljebb egy {allat1} kísérheti el. A helyszínen egy {mell2} {foglalkozas1} várja majd, aki {hogyan1} kacsint. Ő a mi emberünk. A jelszó: „{^hang1}!” Ha szól a rendőrségnek, {targyval1} esünk neki a zsákmánynak, és ön soha többé nem fog nyugodtan {inf1}. Ne is próbáljon nyomozni, úgysem jön rá, kik vagyunk. Üdvözlettel: {ember1} és {ember2}`],
+['A tárgyalóteremben','Kérem, mindenki álljon fel',
+`– A vádlott, {ember1}, azzal van vádolva, hogy tavaly nyáron {hely1} engedély nélkül {ige1}. Bűnösnek érzi magát?
+– Nem, bíró úr! Aznap otthon ültem, és {etelt1} ettem.
+– Van erre tanúja?
+– Van, {ember2}. Végig ott állt mellettem, {targyval1} a kezében.
+– Akkor mivel magyarázza, hogy a zsebében találtak {szam1} {mell1} {targyt1}?
+– Azt egy {foglalkozas1} csempészte oda! Mindig is {mell2} volt velem.
+– {^hang1}! – kiáltotta valaki a közönség soraiból.
+– Csendet! A bíróság meghozta az ítéletet. A vádlottnak {szam2} órán át kell {inf1}, méghozzá {hogyan1}.
+– Fellebbezek!
+– Akkor kétszer annyit, és közben egy {allat1} fogja felügyelni.`],
+['Betörés a múzeumba','A terv jó volt, a kivitelezés kevésbé',
+`A múzeum legféltettebb kincse egy {szam1} éves, {mell1} {targy1} volt. Éjfélkor {ember1} kötélen ereszkedett be a tetőablakon, és {hogyan1} kerülgette a lézersugarakat. A társa, {ember2}, egy kisteherautóban várta, és idegességében {etelt1} evett. Az éjjeliőr, egy {mell2} {foglalkozas1}, éppen {hely1} aludt. Arról viszont senki nem szólt, hogy a kincset egy kiképzett {allat1} őrzi. „{^hang1}!” – szólalt meg az állat, mire bekapcsolt a riasztó, és a plafonból ömleni kezdett {a:ital1}. A betörő ijedtében {ige1}, aztán {targyval1} törte be a legközelebbi ablakot. A rendőrök {szam2} perc múlva elfogták őket, mert megálltak tankolni. Később kiderült, hogy a kincs csak másolat, az eredetit a takarítónő használja otthon.`],
+['Segélyhívás','Maradjon nyugodt, és tartsa a vonalat',
+`– Mentőszolgálat, {ember1} vagyok, miben segíthetek?
+– Jó estét! {^ember2} lenyelt egy {targyt1}, és azóta {hogyan1} néz maga elé.
+– Eszméleténél van?
+– Igen, de ha megszólítjuk, csak annyit mond: „{^hang1}!”
+– Evett vagy ivott előtte valamit?
+– Csak {szam1} adag {etelt1}, és rá egy pohár {italt1}.
+– Akkor megvan a baj. Fektessék le {hely1}, és kenjék be {etelval1}.
+– Megtörtént, de most meg elkezdett {inf1}!
+– Az jó jel. Küldök egy {mell1} kollégát, aki eredetileg {foglalkozas1}, de {targyval1} bárkit ellát.
+– Mikorra ér ide?
+– {^szam2} perc múlva. Addig is tartsák távol a betegtől {a:allatt1}!`],
+['Éjszakai műszak a mentőn','Csak ki ne mondd, hogy nyugi van',
+`Minden rendben ment a műszakban, amíg {ember1} ki nem mondta, hogy milyen csendes ez az éjszaka. {^szam1} másodperc múlva megszólalt a rádió: „{^hang1}! Baleset történt, a sérült {hely1} van!” A sziréna aznap elromlott, ezért {ember2} kihajolt az ablakon, és {hogyan1} utánozta. A helyszínen egy {mell1} {foglalkozas1} várta őket, akinek a fejére szorult egy {targy1}. Először {targyval1} próbálták lefeszíteni, aztán bekenték {etelval1}, de csak akkor jött le, amikor a beteg ijedtében {ige1}. Hálából {szam2} liter {italt1} adott a csapatnak, meg egy {mell2} {allatt1}, amely azóta is a mentőautóban lakik. A jelentésbe ennyit írtak: „A beteg jól van. Mi hazamegyünk {inf1}.”`],
+['A sürgősségi váróban','Kérjük, várjon, amíg a sorszámát hívják',
+`{^ember1} azzal érkezett a sürgősségire, hogy reggel óta {mell1} a bal füle, és {ital1} csöpög belőle. A nővér {hogyan1} végigmérte, és a kezébe nyomott egy sorszámot: {szam1}. Mellette egy {foglalkozas1} {etelt1} evett egy vödörből, vele szemben pedig egy bekötött fejű {allat1} olvasott újságot. {^szam2} óra múlva végre szólították. Az ügyeletes orvos, {ember2}, {targyval1} vizsgálta meg, aztán felkiáltott: „{^hang1}! Ilyet még a tankönyvben sem láttam!” A lelet szerint a baj oka egy {mell2} {targy1} volt, amely ki tudja, mióta lapult a fülében. A recepten az állt, hogy naponta háromszor kell {inf1}, lehetőleg {hely1}.`],
+['Elsősegély-tanfolyam','Otthon ne próbálják ki',
+`Üdvözlök mindenkit az elsősegély-tanfolyamon! {^ember1} vagyok, civilben {foglalkozas1}, és {szam1} éve tanítom, mit kell tenni, ha valaki rosszul lesz {hely1}. Először is {hogyan1} kiáltsuk el magunkat: „{^hang1}!” Utána kérdezzük meg a sérültet, hogy szokott-e {inf1}. Ha igen, vele már nincs mit kezdeni. A sebet kötszer híján {etelval1} is befedhetjük, rögzítéshez pedig tökéletes egy {mell1} {targy1}. A gyakorlóbabánk tegnap sajnos {ige1}, ezért ma {ember2} fekszik a földön helyette. Kérem, senki ne adjon neki {italt1}, a múltkor is {szam2} napig {mell2} volt tőle! A vizsgán egy élő {allatt1} kell stabil oldalfekvésbe fektetni. Akinek sikerül, oklevelet kap.`],
+['Mentés a templomtoronyból','Tűzoltók, létra, állat',
+`Délután {szam1} órakor riasztották a tűzoltókat, mert {ember1} háziállata, egy {mell1} {allat1}, felmászott a templomtoronyba, és nem mert lejönni. A létra rövidnek bizonyult, ezért a parancsnok, {ember2}, {targyval1} toldotta meg. Lentről {etelval1} csalogatták, de az állat csak {hogyan1} nézett le rájuk. Egy arra járó {foglalkozas1} azt javasolta, hogy mindenki kezdjen el {inf1}, attól biztosan lejön. {^szam2} perc múlva már az egész falu ezt csinálta, az állat pedig odafent {ige1}. Ekkor valaki felkiáltott: „{^hang1}! Hiszen van lépcső!” A parancsnok felment, és a hóna alatt hozta le. A tűzoltók jutalma egy {mell2} {targy1} lett, az állat pedig azóta {hely1} lakik, és egy sámlinál magasabbra nem hajlandó felmászni.`]
 ];
 const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],
 esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
@@ -2691,7 +2737,7 @@ function confetti(){
  setTimeout(()=>$('conf').innerHTML='',6500);
 }
 
-$('cards').innerHTML=G.map((g,k)=>`<section><h2>${g}</h2><div>${S.slice(k*PER,k*PER+PER).map((s,i)=>`<button data-s="${k*PER+i}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')}</div></section>`).join('');
+$('cards').innerHTML=G.map(([g,l])=>`<section><h2>${g}</h2><div>${l.map(i=>`<button data-s="${i}"><b>${S[i][0]}</b><span>${S[i][1]}</span></button>`).join('')}</div></section>`).join('');
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)begin(+b.dataset.s)};
 $('lucky').onclick=$('another').onclick=surprise;
 $('same').onclick=()=>begin(st.s);
@@ -2710,7 +2756,7 @@ const go=v=>{st.v=v;if(v==='multi')drawJoin();show();scrollTo(0,0)};
 $('quit').onclick=$('menu').onclick=()=>{if(st.mode==='live'||hashRoom())leave(true);go('home')};
 document.querySelectorAll('.home').forEach(b=>b.onclick=$('menu').onclick);
 $('toSolo').onclick=()=>go('solo');
-const storyOpts='<option value="-1">Véletlenszerű</option>'+G.map((g,k)=>`<optgroup label="${g}">${S.slice(k*PER,k*PER+PER).map((s,i)=>`<option value="${k*PER+i}">${s[0]}</option>`).join('')}</optgroup>`).join('');
+const storyOpts='<option value="-1">Véletlenszerű</option>'+G.map(([g,l])=>`<optgroup label="${g}">${l.map(i=>`<option value="${i}">${S[i][0]}</option>`).join('')}</optgroup>`).join('');
 // Mesélés: összerakja a szavakat, a hiányzókat ötletekkel tölti ki
 function tell(all){
  const w={},ids=mix(st.s,1);for(const id of ids)w[id]=all[id]||pick(T[id.slice(0,-1)][2]);
@@ -2790,7 +2836,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const nm=$('lname')
  if(!c){$('lerr').textContent='Nem sikerült kapcsolódni. Nézd meg az internetet, és próbáld újra.';return}
  $('lerr').textContent='';st.mode='live';st.rk=st.sent='';st.one=false;$('word').blur();
  if(!room)game={v:1,r:1,host:st.me,state:'lobby',seed:0};
- pl[st.me]={name:nm};wire(c);if(!room)pub('game',game);
+ pl[st.me]={name:nm,n:S.length};wire(c);if(!room)pub('game',game);
  st.v='wait';show();scrollTo(0,0);waitGame();
 };
 function waitGame(){clearTimeout(joinT);joinT=setTimeout(()=>{if(st.mode==='live'&&!game)net('Nem találom ezt a játékot. Kérd meg, aki indította, hogy nyissa meg újra az oldalt, vagy olvasd be az új kódot.')},9000)}
@@ -2799,7 +2845,7 @@ async function resume(){
  await enter(st.room);st.mode='live';net('Kapcsolódás…');
  let old=null;try{old=JSON.parse(localStorage.getItem(KEY+'-g'))}catch(e){}
  if(old?.room===st.room){game=old.game;pl=old.pl||{}}
- if(!pl[st.me])pl[st.me]={name:st.nick};
+ pl[st.me]={name:st.nick,...pl[st.me],n:S.length};
  const c=mqtt.connect(BROKERS[st.room[0]],{clientId:'szk'+newKey(),clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:2000});
  c.on('error',()=>{});wire(c);if(game?.host===st.me)pub('game',game);waitGame();sync();
 }
@@ -2834,7 +2880,10 @@ function drawWait(){
   if(host){$('lstory').value=keep;
    b.querySelector('.chips').onclick=e=>{const x=e.target.closest('button');if(x){const id=x.dataset.id;delete pl[id];pub('p/'+id,null);show()}};
    $('start').onclick=()=>{const I=Object.keys(pl).sort().slice(0,12);if(I.length<2){$('werr').textContent='Legalább két játékos kell.';return}
-    let s=+$('lstory').value;if(s<0){let L=S.map((_,i)=>i).filter(i=>!st.seen.includes(i));if(!L.length){st.seen=[];L=S.map((_,i)=>i)}s=pick(L)}
+    // a 40 sztoris 1.1-es oldal még nem küldi, hány sztorit ismer
+    const lim=Math.min(...I.map(i=>pl[i].n||40)),all=S.map((_,i)=>i).filter(i=>i<lim);
+    let s=+$('lstory').value;if(s>=lim){$('werr').textContent='Ezt a sztorit még nem ismeri mindenki telefonja. Töltse újra az oldalt: '+I.filter(i=>!(s<(pl[i].n||40))).map(nm).join(', ')+'.';return}
+    if(s<0){let L=all.filter(i=>!st.seen.includes(i));if(!L.length){st.seen=[];L=all}s=pick(L)}
     st.seen=[...st.seen.filter(x=>x!==s),s];
     gset({r:game.r,host:st.me,s,seed:1+Math.random()*1e9|0,ids:I,state:'play'})}}
   return}

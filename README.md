@@ -6,7 +6,7 @@ Madlib party játék helyi csatlakozással és pár ai generált sztorival
 [![A játék három képernyője: főoldal, QR-kódos csatlakozás és egy kész sztori](kepernyokep.png)](https://vergilcd.github.io/madlibhu/)
 
 
-## Szókitöltő partijáték v1.5.0
+## Szókitöltő partijáték v1.5.1
 
 Magyar Mad Libs játék társaságoknak, telefonra. Egyetlen fájl: `index.html`.
 
@@ -26,7 +26,7 @@ Internet nélkül, egyetlen körbeadott telefonnal is játszható.
 
 ### Hogyan működik?
 
-A telefonok egy nyilvános MQTT-közvetítőn át üzennek egymásnak (`broker.emqx.io`, tartalékként `broker.hivemq.com`), saját szerver nem kell. A nevek és szavak AES-GCM titkosítással mennek, a kulcs a QR-kódban lévő link `#` utáni részében van. Akinek megvan a link, be tud lépni a szobába. A titkosított üzeneteket a közvetítő a játék után is megőrizheti.
+A telefonok egy nyilvános MQTT-közvetítőn át üzennek egymásnak (`broker.emqx.io`, tartalékként `broker.hivemq.com`), saját szerver nem kell. A nevek és szavak AES-GCM titkosítással mennek, a kulcs a QR-kódban lévő link `#` utáni részében van. Akinek megvan a link, be tud lépni a szobába. A telefonok pár másodpercenként egyeztetik az állást, így aki rövid időre kiesik, visszatérve magától felzárkózik.
 
 A közvetítők ingyenes tesztszolgáltatások, elérhetőségükre nincs garancia. A címek az `index.html` `BROKERS` sorában cserélhetők.
 

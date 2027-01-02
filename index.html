@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.5.0</title>
+<title>Szókitöltő partijáték v1.5.1</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.5.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.5.1</div>
 </main>
 
 <main id="solo" hidden>
@@ -2916,57 +2916,87 @@ const chips=a=>`<div class="chips">${a.map(([t,ok])=>`<span class="${ok?'ok':''}
 
 // ---- Szoba: a telefonok egy nyilvános MQTT-közvetítőn át üzennek egymásnak. ----
 // A szoba kulcsa a QR-kódban lévő link # utáni része. Ebből készül a csatorna neve és a titkosító kulcs,
-// így a közvetítő csak titkosított adatot lát. A "retained" üzenetek miatt a később érkezők is megkapják az állást.
+// így a közvetítő csak titkosított adatot lát. A közvetítő NEM őriz meg üzeneteket: aki kiesik, lemarad róluk.
+// Ezért minden telefon pár másodpercenként kivonatot küld arról, melyik adatból hányas verziót ismer ("hi"),
+// és akinek frissebb van, újraküldi. Így bárki bármikor kieshet, visszatérve magától felzárkózik.
 const BROKERS=window.SZOKITOLTO_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const te=new TextEncoder(),sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(t)));
-let client=null,base='',aes=null,game=null,pl={},joinT=0,chain=Promise.resolve();
+let client=null,gen=0,lastRx=0,retryT=0,base='',aes=null,game=null,pl={},joinT=0,chain=Promise.resolve(),out=Promise.resolve();
 const HR=/^#r(\d)([A-Za-z0-9]{16})$/,hashRoom=()=>HR.test(location.hash)?location.hash.slice(2):'';
 const newKey=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(16))].map(x=>a[x%a.length]).join('')};
 const joinUrl=()=>location.href.split('#')[0]+'#r'+st.room;
 const net=t=>{$('net').textContent=t};
 
-async function pub(path,o){
- if(!client)return;let body='';
- if(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,te.encode(JSON.stringify(o))));
-  body=btoa(String.fromCharCode(...iv,...ct))}
- client?.publish(base+path,body,{qos:1,retain:true});
+// a küldések sorban mennek, hogy régebbi adat ne előzhesse meg az újat
+function pub(path,o){
+ const c=client,b=base,k=aes,t=JSON.stringify(o);
+ return out=out.then(async()=>{
+  if(!c?.connected)return;
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(t)));
+  c.publish(b+path,btoa(String.fromCharCode(...iv,...ct)),{qos:path==='hi'?0:1});
+ }).catch(()=>{});
+}
+const newer=(a,b)=>!b||a.v>b.v||(a.v===b.v&&(a.x||'')>(b.x||''));
+const here=()=>Object.entries(pl).filter(([,p])=>!p.gone),isIn=i=>!!pl[i]&&!pl[i].gone;
+// kivonat és felzárkóztatás
+let hiAt=0;const due={};
+function hi(){hiAt=Date.now();pub('hi',{id:st.me,v:game?.v||0,x:game?.x||'',p:Object.fromEntries(Object.entries(pl).map(([i,p])=>[i,p.q||0]))})}
+function resend(path,wait){if(due[path])return;due[path]=setTimeout(()=>{delete due[path];const o=path==='game'?game:pl[path.slice(2)];if(o)pub(path,o)},wait)}
+const drop=path=>{clearTimeout(due[path]);delete due[path]};
+function onHi(d){
+ if(d.id===st.me)return;let want=false;const slow=()=>120+Math.random()*400;
+ if(game&&newer(game,d))resend('game',game.host===st.me?30:slow());else if(d.v&&(!game||newer(d,game)))want=true;
+ for(const i in pl)if((pl[i].q||0)>(d.p[i]||0))resend('p/'+i,i===st.me?30:slow());
+ for(const i in d.p)if(d.p[i]>(pl[i]?.q||0))want=true;
+ if(want&&Date.now()-hiAt>700)hi();
 }
 async function got(path,buf){
- let o=null;
- if(buf.length){try{const b=Uint8Array.from(atob(new TextDecoder().decode(buf)),c=>c.charCodeAt(0));
-  o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},aes,b.slice(12))))}catch(e){return}}
- if(path==='game'){if(o&&(!game||o.v>=game.v)){if(game&&o.v===game.v&&JSON.stringify(o)<=JSON.stringify(game))return;game=o}else return}
- else{const id=path.slice(2);
-  if(!o){if(!pl[id])return;delete pl[id];if(id===st.me&&st.mode==='live'){leave(false);$('lerr').textContent='';net('');go('home');return}}
-  else{const fresh=!pl[id];if(id===st.me&&pl[id])return;pl[id]=o;
-   // új játékosnak újraküldjük, amit tudunk, ha a közvetítő nem őrizte volna meg
-   if(fresh&&id!==st.me){if(pl[st.me])pub('p/'+st.me,pl[st.me]);if(game?.host===st.me)pub('game',game)}}}
+ let o;try{const b=Uint8Array.from(atob(new TextDecoder().decode(buf)),c=>c.charCodeAt(0));
+  o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},aes,b.slice(12))))}catch(e){return}
+ if(path==='hi')return onHi(o);
+ if(path==='game'){if(!game||!newer(game,o))drop(path);if(!newer(o,game))return;game=o}
+ else{const id=path.slice(2),q=pl[id]?.q||0;if((o.q||0)>=q)drop(path);if((o.q||0)<=q)return;
+  pl[id]=o;
+  if(id===st.me){if(o.gone){leave(false);net('');go('home');return}if(game&&o.rk===rkey(game))st.sent=o.rk}}
  sync();
 }
-function open1(i,once){return new Promise(ok=>{
- const c=mqtt.connect(BROKERS[i],{clientId:'szk'+newKey(),clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:once?0:2000});
- let done=false;const end=v=>{if(done)return;done=true;if(!v)c.end(true);ok(v)};
- c.on('error',()=>{});c.on('connect',()=>end(c));if(once){c.on('close',()=>end(null));setTimeout(()=>end(null),7000)}})}
-function wire(c){
- client=c;c.options.reconnectPeriod=2000;const b=base;
- c.on('message',(t,m)=>{if(!t.startsWith(b))return;chain=chain.then(()=>client===c&&got(t.slice(b.length),m)).catch(()=>{})});
- const up=()=>{net('');c.subscribe(b+'#',{qos:1},()=>{if(client===c&&pl[st.me])pub('p/'+st.me,pl[st.me])})};
- c.on('connect',up);c.on('close',()=>{if(client===c)net('Megszakadt a kapcsolat, újrapróbálom…')});if(c.connected)up();
+const opt=()=>({clientId:'szk'+newKey(),clean:true,keepalive:30,connectTimeout:6000,reconnectPeriod:0});
+function open1(i){return new Promise(ok=>{
+ const c=mqtt.connect(BROKERS[i],opt());let done=false;
+ const end=v=>{if(done)return;done=true;if(!v)c.end(true);ok(v)};
+ c.on('error',()=>{});c.on('connect',()=>end(c));c.on('close',()=>end(null));setTimeout(()=>end(null),7000)})}
+// Minden kapcsolat egyszer használatos: ha gyanús, eldobjuk, és újat nyitunk.
+function attach(c){
+ const my=++gen,b=base,old=client;if(old&&old!==c)try{old.end(true)}catch(e){}
+ clearTimeout(retryT);client=c;lastRx=Date.now();
+ c.on('error',()=>{});
+ c.on('message',(t,m)=>{if(gen!==my)return;lastRx=Date.now();if(t.startsWith(b))chain=chain.then(()=>gen===my&&got(t.slice(b.length),m)).catch(()=>{})});
+ const up=()=>c.subscribe(b+'#',{qos:1},e=>{if(gen!==my||e)return;lastRx=Date.now();net('');hi();if(pl[st.me])pub('p/'+st.me,pl[st.me])});
+ c.on('connect',up);if(c.connected)up();
+ c.on('close',()=>{if(gen!==my)return;net('Újrakapcsolódás…');clearTimeout(retryT);retryT=setTimeout(dial,500+Math.random()*700)});
 }
+const dial=()=>{if(st.room&&client)attach(mqtt.connect(BROKERS[st.room[0]],opt()))};
+function hang(){gen++;clearTimeout(retryT);clearTimeout(joinT);for(const p in due)drop(p);const c=client;client=null;return c}
+// a saját kivonatunk is visszaér: ha öt és fél másodpercig semmi nem jön, a kapcsolat halott
+setInterval(()=>{if(st.mode!=='live'||!client||document.hidden)return;if(Date.now()-lastRx>5500){net('Újrakapcsolódás…');dial()}else if(client.connected)hi()},2500);
+const wake=()=>{if(st.mode!=='live'||!client||document.hidden)return;keepOn();if(Date.now()-lastRx>3500)dial();else hi()};
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
+// játék közben ne aludjon el a képernyő
+let lock=null;async function keepOn(){try{if(st.mode==='live'&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch(e){}}
 async function enter(room){
  st.room=room;const k=room.slice(1);
- base='szokitolto3/'+[...(await sha('t'+k)).slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
+ base='szokitolto4/'+[...(await sha('t'+k)).slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
  aes=await crypto.subtle.importKey('raw',await sha('k'+k),'AES-GCM',false,['encrypt','decrypt']);
  game=null;pl={};history.replaceState(null,'','#r'+room);
 }
 function leave(tellOthers){
- const c=client;clearTimeout(joinT);
- if(c&&tellOthers&&c.connected){c.publish(base+'p/'+st.me,'',{qos:1,retain:true},()=>c.end())}else c?.end(true);
- client=null;game=null;pl={};st.mode='solo';st.room=st.rk=st.sent='';
+ const c=client,mine=pl[st.me];
+ if(c&&tellOthers&&mine){me({gone:true,w:null}).then(()=>setTimeout(()=>c.end(),400));hang()}else hang()?.end(true);
+ game=null;pl={};st.mode='solo';st.room=st.rk=st.sent='';lock?.release?.().catch(()=>{});lock=null;
  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
 }
-const me=d=>{pl[st.me]={...pl[st.me],...d};pub('p/'+st.me,pl[st.me])};
-const gset=d=>{game={...d,v:(game?.v||0)+1};pub('game',game);sync()};
+const put=(id,d)=>{pl[id]={...pl[id],...d,q:Math.max(Date.now(),(pl[id]?.q||0)+1)};return pub('p/'+id,pl[id])},me=d=>put(st.me,d);
+const gset=d=>{game={...d,v:(game?.v||0)+1,x:newKey().slice(0,6)};pub('game',game);sync()};
 function drawJoin(){
  const j=!!hashRoom();$('jp').textContent=j?'Egy játékba hívtak. Írd be a neved, és már bent is vagy.':'Írd be a neved, aztán mutasd meg a QR-kódot a többieknek.';
  $('jb').textContent=j?'Beszállok':'Játék indítása';if(!$('lname').value)$('lname').value=st.nick;
@@ -2979,14 +3009,15 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const nm=$('lname')
  st.nick=nm;busy=true;$('lerr').textContent='Kapcsolódás…';
  const room=hashRoom();let c=null;
  try{
-  if(room){if(!BROKERS[room[0]])throw 0;await enter(room);c=await open1(+room[0],true)}
-  else for(let i=0;i<BROKERS.length&&!c;i++){c=await open1(i,true);if(c)await enter(i+newKey())}
+  if(room){if(!BROKERS[room[0]])throw 0;await enter(room);c=await open1(+room[0])}
+  else for(let i=0;i<BROKERS.length&&!c;i++){c=await open1(i);if(c)await enter(i+newKey())}
  }catch(x){c=null}
  busy=false;
  if(!c){$('lerr').textContent='Nem sikerült kapcsolódni. Nézd meg az internetet, és próbáld újra.';return}
  $('lerr').textContent='';st.mode='live';st.rk=st.sent='';st.one=false;$('word').blur();
- if(!room)game={v:1,r:1,host:st.me,state:'lobby',seed:0};
- pl[st.me]={name:nm,n:S.length};wire(c);if(!room)pub('game',game);
+ st.me=newKey().slice(0,10);
+ if(!room)game={v:1,x:'',r:1,host:st.me,state:'lobby',seed:0};
+ pl[st.me]={name:nm,n:S.length,q:Date.now()};attach(c);keepOn();
  st.v='wait';show();scrollTo(0,0);waitGame();
 };
 function waitGame(){clearTimeout(joinT);joinT=setTimeout(()=>{if(st.mode==='live'&&!game)net('Nem találom ezt a játékot. Kérd meg, aki indította, hogy nyissa meg újra az oldalt, vagy olvasd be az új kódot.')},9000)}
@@ -2995,19 +3026,19 @@ async function resume(){
  await enter(st.room);st.mode='live';net('Kapcsolódás…');
  let old=null;try{old=JSON.parse(localStorage.getItem(KEY+'-g'))}catch(e){}
  if(old?.room===st.room){game=old.game;pl=old.pl||{}}
- pl[st.me]={name:st.nick,...pl[st.me],n:S.length};
- const c=mqtt.connect(BROKERS[st.room[0]],{clientId:'szk'+newKey(),clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:2000});
- c.on('error',()=>{});wire(c);if(game?.host===st.me)pub('game',game);waitGame();sync();
+ pl[st.me]={name:st.nick,q:Date.now(),...pl[st.me],n:S.length};
+ attach(mqtt.connect(BROKERS[st.room[0]],opt()));keepOn();waitGame();sync();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)client.reconnect()});
 
 const rkey=g=>g.r+'-'+g.seed;
 function sync(){
  if(st.mode!=='live'||!client)return;
  try{localStorage.setItem(KEY+'-g',JSON.stringify({room:st.room,game,pl}))}catch(e){}
  if(!game){if(st.v==='wait')show();return}
- clearTimeout(joinT);if(client.connected)net('');
+ clearTimeout(joinT);
  const ids=game.ids||[],rk=rkey(game);
+ // ha a többiek nem várnak tovább, a már beírt szavaink akkor is menjenek el
+ if(game.force&&st.v==='ask'&&!st.one&&st.rk===rk&&st.sent!==rk){st.sent=rk;me({rk,w:st.w})}
  if(game.state==='play'&&ids.includes(st.me)&&st.sent!==rk&&!game.force){
   if(st.rk!==rk)Object.assign(st,{rk,s:game.s,order:deal(game.s,game.seed,ids.length,ids.indexOf(st.me)),w:{},i:0,one:false});
   else if(st.v==='ask')return;
@@ -3020,20 +3051,26 @@ function submitMine(){st.sent=st.rk;me({rk:st.rk,w:st.w});st.v='wait';sync();scr
 function drawTeller(ids,h){
  const last=h.slice(-2);let c=ids.filter(i=>!last.includes(i));if(!c.length)c=ids.filter(i=>i!==last[last.length-1]);
  return pick(c.length?c:ids)}
-const lobby=()=>gset({h:game.h||[],r:game.r+1,host:pl[game.host]?game.host:st.me,state:'lobby',seed:0});
+const lobby=()=>gset({h:game.h||[],r:game.r+1,host:isIn(game.host)?game.host:st.me,state:'lobby',seed:0});
 function qr(){const q=qrcode(0,'M');q.addData(joinUrl());q.make();return q.createSvgTag({cellSize:4,margin:12,scalable:true})}
+// csak akkor rajzolunk újra, ha tényleg változott valami, különben bezárulna a nyitott lista
+let drawn='';const fresh=(b,k,h)=>{if(drawn===k&&b.childElementCount)return false;drawn=k;b.innerHTML=h;return true};
+// az első koppintás rákérdez, a második hajtja végre
+function twice(b,q,f){if(!b)return;const t=b.textContent;let on=0;b.onclick=()=>{if(on)return f();on=1;b.textContent=q;setTimeout(()=>{on=0;b.textContent=t},4000)}}
 function drawWait(){
  const b=$('wbox');
- if(!game){b.innerHTML='<h2>Belépés a játékba…</h2><p>Egy pillanat.</p>';return}
- const P=Object.entries(pl),nm=i=>pl[i]?.name||'Valaki';
+ if(!game){fresh(b,'be','<h2>Belépés a játékba…</h2><p>Egy pillanat.</p>');return}
+ const P=here(),nm=i=>pl[i]?.name||'Valaki';
  if(game.state==='lobby'){
-  const host=game.host===st.me||!pl[game.host],keep=$('lstory')?.value||'-1';
-  b.innerHTML=`<h2></h2><div id="qr">${qr()}</div><p style="text-align:center">Olvassátok be a telefon kamerájával.</p><div class="chips">${P.map(([id,p])=>host&&id!==st.me?`<button data-id="${esc(id)}" aria-label="${esc(p.name)} kivétele">${esc(p.name)} ×</button>`:`<span>${esc(p.name)}</span>`).join('')}</div>${host?`<label for="lstory">Sztori<select id="lstory">${storyOpts}</select></label><button class="go" id="start">Indulhat a kör</button>`:`<p><b>${esc(nm(game.host))}</b> indítja a kört, amikor mindenki bent van.</p>`}<button id="cl">Link másolása</button><p class="err" id="werr" role="status"></p>`;
+  const host=game.host===st.me||!isIn(game.host);
+  const made=fresh(b,'lobby'+host+st.room+(host?'':nm(game.host)),`<h2></h2><div id="qr">${qr()}</div><p style="text-align:center">Olvassátok be a telefon kamerájával.</p><div class="chips"></div>${host?`<label for="lstory">Sztori<select id="lstory">${storyOpts}</select></label><button class="go" id="start">Indulhat a kör</button>`:`<p><b>${esc(nm(game.host))}</b> indítja a kört, amikor mindenki bent van.</p>`}<button id="cl">Link másolása</button><p class="err" id="werr" role="status"></p>`);
+  const ch=`${P.map(([id,p])=>host&&id!==st.me?`<button data-id="${esc(id)}" aria-label="${esc(p.name)} kivétele">${esc(p.name)} ×</button>`:`<span>${esc(p.name)}</span>`).join('')}`,cb=b.querySelector('.chips');if(cb._h!==ch){cb._h=ch;cb.innerHTML=ch}
   b.querySelector('h2').textContent=P.length<2?'Várjuk a többieket':P.length+' játékos van bent';
+  if(!made)return;
   $('cl').onclick=async()=>{try{await navigator.clipboard.writeText(joinUrl());$('werr').textContent='Kimásolva, küldheted annak is, aki nincs ott.'}catch(e){$('werr').textContent=joinUrl()}};
-  if(host){$('lstory').value=keep;
-   b.querySelector('.chips').onclick=e=>{const x=e.target.closest('button');if(x){const id=x.dataset.id;delete pl[id];pub('p/'+id,null);show()}};
-   $('start').onclick=()=>{const I=Object.keys(pl).sort().slice(0,12);if(I.length<2){$('werr').textContent='Legalább két játékos kell.';return}
+  if(host){
+   b.querySelector('.chips').onclick=e=>{const x=e.target.closest('button');if(x){const id=x.dataset.id;put(id,{gone:true,w:null});show()}};
+   $('start').onclick=()=>{const I=here().map(x=>x[0]).sort().slice(0,12);if(I.length<2){$('werr').textContent='Legalább két játékos kell.';return}
     // a 40 sztoris 1.1-es oldal még nem küldi, hány sztorit ismer
     const lim=Math.min(...I.map(i=>pl[i].n||40)),all=S.map((_,i)=>i).filter(i=>i<lim);
     let s=+$('lstory').value;if(s>=lim){$('werr').textContent='Ezt a sztorit még nem ismeri mindenki telefonja. Töltse újra az oldalt: '+I.filter(i=>!(s<(pl[i].n||40))).map(nm).join(', ')+'.';return}
@@ -3044,11 +3081,12 @@ function drawWait(){
     gset({r:game.r,host:st.me,s,seed:(1+Math.random()*7e7|0)*I.length+I.indexOf(t),ids:I,h:[...h,t].slice(-2),state:'play'})}}
   return}
  const ids=game.ids,rk=rkey(game),done=ids.filter(i=>pl[i]?.rk===rk),t=ids[game.seed%ids.length],over=game.force||done.length===ids.length;
- b.innerHTML=`<h2></h2>${chips(ids.map(i=>[nm(i),pl[i]?.rk===rk]))}<p id="wp"></p>${over?(t===st.me?'<button class="go" id="read">Mutasd a sztorit</button>':'')+'<button id="nr">Új kör</button>':'<button id="force">Ne várjunk tovább, a hiányzó szavakat találja ki a játék</button>'}`;
+ const html=`<h2></h2>${chips(ids.map(i=>[nm(i),pl[i]?.rk===rk]))}<p id="wp"></p>${over?(t===st.me?'<button class="go" id="read">Mutasd a sztorit</button>':'')+'<button id="nr">Új kör</button>':'<button id="force">Ne várjunk tovább, a hiányzó szavakat találja ki a játék</button>'}`;
+ if(!fresh(b,rk+st.me+html,html))return;
  b.querySelector('h2').textContent=!over?'Még írják a szavakat':t===st.me?st.nick+', te vagy a mesélő!':nm(t)+' a mesélő!';
  $('wp').textContent=!over?(ids.includes(st.me)?'Amint mindenki kész, a játék kisorsolja a mesélőt.':'Ez a kör már elindult, a következőben te is játszol.'):t===st.me?'Állj fel, kérj csendet, és olvasd fel!':'Tegyétek le a telefont, és figyeljetek rá.';
- if($('force'))$('force').onclick=()=>gset({...game,force:true});
- if($('nr'))$('nr').onclick=lobby;
+ twice($('force'),'Biztos? Koppints még egyszer, és '+ids.filter(i=>!done.includes(i)).map(nm).join(', ')+' nélkül megyünk tovább.',()=>gset({...game,force:true}));
+ twice($('nr'),t===st.me?'Biztos? Még nem olvastad fel a sztorit.':'Biztos? Csak akkor koppints újra, ha '+nm(t)+' már felolvasta.',lobby);
  if($('read'))$('read').onclick=()=>{st.s=game.s;st.rk=rk;tell(Object.assign({},...done.map(i=>pl[i].w)),mix(game.s,game.seed).auto,ids.map(nm))};
 }
 $('round').onclick=()=>{st.v='wait';st.one=false;if(game?.state==='lobby')show();else lobby()};
@@ -3057,7 +3095,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S[st.s][0]+'
  catch(e){const r=document.createRange();r.selectNodeContents($('text'));getSelection().removeAllRanges();getSelection().addRange(r);$('msg').textContent='Kijelöltem a szöveget, másold ki kézzel.'}};
 
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.names)&&S[o.s])Object.assign(st,o)}catch(e){}
-addEventListener('hashchange',()=>{if(hashRoom()&&hashRoom()!==st.room){client?.end(true);client=null;st.mode='solo';st.room='';go('multi')}});
+addEventListener('hashchange',()=>{if(hashRoom()&&hashRoom()!==st.room){hang()?.end(true);st.mode='solo';st.room='';go('multi')}});
 if(hashRoom()&&st.room===hashRoom()&&st.nick&&st.mode==='live'&&window.crypto?.subtle){if(st.v!=='ask'&&st.v!=='story')st.v='wait';if(st.one)st.v='story',st.one=false;show();resume()}
 else if(hashRoom()){st.mode='solo';st.room='';st.v='multi';drawJoin();show()}
 else{if(st.mode==='live'||st.v==='multi'||st.v==='wait'){st.mode='solo';st.v='home';st.room=''}show()}

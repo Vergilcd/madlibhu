@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.6.0</title>
+<title>Szókitöltő partijáték v1.7.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.6.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.7.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -173,7 +173,7 @@ select{font:inherit;color:inherit;width:100%;min-height:48px;border:3px solid va
 <div id="conf" aria-hidden="true"></div>
 <div class="w">
 <div class="sheet"><h2 id="stitle"></h2><p id="text"></p><p class="tip">Koppints egy kiemelt szóra, ha át akarod írni.</p></div>
-<div class="row"><button id="reroll">Más szavakkal</button><button id="bnext">Következő sztori</button><button id="blst" class="dk">Vissza a listához</button><button id="round">Új kör</button><button id="another">Következő sztori</button><button id="same" class="dk">Ugyanez új szavakkal</button><button id="copy" class="dk">Sztori másolása</button><button id="menu" class="dk">Főmenü</button></div>
+<div class="row"><button id="reroll">Más szavakkal</button><button id="dirty">Trágár szavakkal (18+)</button><button id="bnext">Következő sztori</button><button id="blst" class="dk">Vissza a listához</button><button id="round">Új kör</button><button id="another">Következő sztori</button><button id="same" class="dk">Ugyanez új szavakkal</button><button id="copy" class="dk">Sztori másolása</button><button id="menu" class="dk">Főmenü</button></div>
 <p id="msg" role="status" style="color:#fff;margin-top:12px;min-height:1.5em"></p>
 </div>
 </main>
@@ -2793,6 +2793,36 @@ A csaló másnap feladta magát, {targyval1} a hóna alatt.`],
 ['Társasjáték a családdal','A szabályokra már senki nem emlékszik',
 `Szombat este {ember1} elővette a régi társasjátékot, amelyből már csak a tábla és egy {targy1} maradt meg. Bábu helyett mindenki hozott valamit: anya egy {mell1} gombot, apa egy darab {etelt1}, {ember2} pedig egy élő {allatt1}. A szabályokra senki nem emlékezett, ezért a sógor, aki {foglalkozas1}, {hogyan1} kitalált újakat. Aki hatost dobott, annak {ruhaban1} körbe kellett futnia a házat, aki egyest, annak a következő köréig {inf1} kellett. Apa most is csalt, a kártyáit {hely1} dugta el. Amikor lebukott, elvörösödött {a:testresz1}, és azt kiabálta: „{^hang1}! Ez nem is szabály!” Közben valaki felborította {a:italt1}, és a játékpénz teljesen {mell2} lett. Végül a nagymama nyert, aki addig végig aludt. Örömében {ige1}, aztán mindenkit hazazavart.`]
 ];
+// Trágár szólista a sztoriböngészőhöz. A * jelű szavak kimaradnak az olyan sztorikból, amelyekben gyerekek szerepelnek.
+const X={
+ember:['Napóleon','Julius Caesar','Kleopátra','Dzsingisz kán','Néró császár','XIV. Lajos','Attila hun király','Mátyás király','Rettegett Iván','Kolumbusz Kristóf'],
+foglalkozas:['szarlapátoló','főszarkeverő','hivatásos seggfej','budipucoló','seggnyaló','fingszakértő','pöcegödör-tisztító','*segédfaszkalap','*faszverő mester'],
+mell:['szaros','hugyos','lefosott','összehányt','beszart','kurva nagy','tetves','büdös seggű','szarszagú','elcseszett','retkes','taknyos','*kibaszott','*faszfejű','*geci'],
+targy:['szarlapát','budikefe','szaros gatya','hugyos vödör','fingópárna','tele bili','*műfasz','*guminő'],
+targyt:['szarlapátot','budikefét','szaros gatyát','hugyos vödröt','fingópárnát','tele bilit','*műfaszt','*guminőt'],
+targyval:['szarlapáttal','budikefével','szaros gatyával','hugyos vödörrel','fingópárnával','tele bilivel','*műfasszal','*guminővel'],
+targyak:['szaros gatyák','budikefék','tele bilik','hugyos vödrök','*műfaszok'],
+allat:['fosós kecske','seggvakaró majom','büdös görény','finges tehén','retkes disznó','szarrágó kutya'],
+allatt:['fosós kecskét','seggvakaró majmot','büdös görényt','finges tehenet','retkes disznót','szarrágó kutyát'],
+allatval:['egy fosós kecskével','egy seggvakaró majommal','egy finges tehénnel','három retkes disznóval'],
+etel:['szarleves','kutyaszar','takonyfőzelék','fosos pörkölt','langyos hányadék','lábszagú sajt'],
+etelt:['szarlevest','kutyaszart','takonyfőzeléket','fosos pörköltet','langyos hányadékot','lábszagú sajtot'],
+etelval:['szarlevessel','kutyaszarral','takonyfőzelékkel','fosos pörkölttel','langyos hányadékkal','lábszagú sajttal'],
+ital:['húgy','pöcegödörlé','hányás','kutyahúgy','csatornalé'],
+italt:['húgyot','pöcegödörlevet','hányást','kutyahúgyot','csatornalevet'],
+italval:['húggyal','pöcegödörlével','hányással','kutyahúggyal','csatornalével'],
+ige:['összefosta magát','eresztett egy hatalmasat','telibe hányta a falat','leszarta az egészet','behugyozott','káromkodott, mint egy részeg kocsis','seggre esett'],
+inf:['szarni','fosni','fingani','hugyozni','okádni','segget vakarni','anyázni','mindent leszarni'],
+hogyan:['seggrészegen','kurva unottan','picsogva','fingva','tökrészegen','bunkó módon','mindent leszarva'],
+hely:['a budiban','a pöcegödörben','a világ seggében','a trágyadombon','egy lehányt kocsmában','a kukák mögött'],
+hova:['a picsába','a büdös francba','a világ seggébe','a pöcegödörbe','a kurva életbe','a budiba','*a halál faszára'],
+szam:['3','17','99','365','1000','2'],
+hang:['Bassza meg','Kurva élet','A picsába','Nyald ki a seggem','Szarok rá','A büdös kurva életbe','*Mi a fasz','*Bekaphatod'],
+ruhaban:['szaros gatyában','lehugyozott pizsamában','lyukas seggű nadrágban','hányásfoltos mackóban','*csöcstartóban','*egy szál tökvédőben'],
+testresz:['segge','szőrös valaga','büdös lába','*töke'],
+jarmuvel:['szarszippantóval','trágyahordó szekérrel','egy kurva nagy traktorral','lehányt Trabanttal','lopott targoncával']
+};
+const words=(t,s,dirty)=>dirty?X[t].filter(x=>x[0]!=='*'||!/gyerek|szülő|iskol|kis \{/i.test(S[s][2])).map(x=>x.replace('*','')):T[t][2];
 const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],
 esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 RE=/\{(?:(a):|(\^))?([a-z]+)(\d)\}/g;
@@ -2853,7 +2883,7 @@ function plain(html){
   return a+(html?`<button data-id="${id}">${esc(x)}</button>`:x)});
 }
 function drawStory(){$('stitle').textContent=S[st.s][0];$('text').innerHTML=plain(true);$('msg').textContent='';
- const solo=st.mode==='solo',br=st.mode==='browse';$('round').hidden=st.mode!=='live';$('reroll').hidden=$('bnext').hidden=$('blst').hidden=!br;$('another').hidden=$('same').hidden=!solo}
+ const solo=st.mode==='solo',br=st.mode==='browse';$('round').hidden=st.mode!=='live';$('reroll').hidden=$('dirty').hidden=$('bnext').hidden=$('blst').hidden=!br;$('another').hidden=$('same').hidden=!solo}
 function confetti(){
  const c=['#ffc62b','#fffaf0','#ffb3c4','#0b6e75'];
  $('conf').innerHTML=Array.from({length:44},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${c[i%4]};animation-delay:${(Math.random()*1.6).toFixed(2)}s"></i>`).join('');
@@ -2873,13 +2903,13 @@ $('wf').onsubmit=e=>{e.preventDefault();
  if(st.one||st.i===st.order.length-1){const first=!st.one;st.one=false;st.i=st.order.length-1;st.v='story';$('word').blur();show();scrollTo(0,0);if(first)confetti()}
  else{st.i++;show();$('word').focus()}};
 $('idea').onclick=()=>{const t=st.order[st.i].slice(0,-1),used=Object.values(st.w),
- all=T[t][2],f=all.filter(x=>x!==$('word').value&&!used.includes(x));$('word').value=pick(f.length?f:all)};
+ all=words(t,st.s,st.mode==='browse'&&st.dirty),f=all.filter(x=>x!==$('word').value&&!used.includes(x));$('word').value=pick(f.length?f:all)};
 $('back').onclick=()=>{st.i--;show();$('word').focus()};
 // böngészés: a kiválasztott sztori véletlen ötletekkel kitöltve, ismétlődő szavak nélkül
 const flat=G.flatMap(g=>g[1]);
-function peek(s){
- const w={},ids=slots(s);for(const id of ids){const all=T[id.slice(0,-1)][2],f=all.filter(x=>!Object.values(w).includes(x));w[id]=pick(f.length?f:all)}
- Object.assign(st,{mode:'browse',s,w,order:ids,i:0,one:false,secret:false});go('story')}
+function peek(s,dirty=false){
+ const w={},ids=slots(s);for(const id of ids){const all=words(id.slice(0,-1),s,dirty),f=all.filter(x=>!Object.values(w).includes(x));w[id]=pick(f.length?f:all)}
+ Object.assign(st,{mode:'browse',dirty,s,w,order:ids,i:0,one:false,secret:false});go('story')}
 const go=v=>{st.v=v;if(v==='multi')drawJoin();show();scrollTo(0,0)};
 $('quit').onclick=$('menu').onclick=()=>{if(st.mode==='live'||hashRoom())leave(true);go('home')};
 document.querySelectorAll('.home').forEach(b=>b.onclick=$('menu').onclick);
@@ -2887,7 +2917,8 @@ $('toSolo').onclick=()=>go('solo');
 $('toBrowse').onclick=()=>{st.mode='browse';go('browse')};
 $('blist').onclick=e=>{const b=e.target.closest('button');if(b)peek(+b.dataset.s)};
 $('reroll').onclick=()=>peek(st.s);
-$('bnext').onclick=()=>peek(flat[(flat.indexOf(st.s)+1)%flat.length]);
+$('dirty').onclick=()=>peek(st.s,true);
+$('bnext').onclick=()=>peek(flat[(flat.indexOf(st.s)+1)%flat.length],st.dirty);
 $('blst').onclick=()=>{const k=st.s;go('browse');document.querySelector(`#blist [data-s="${k}"]`)?.scrollIntoView({block:'center'})};
 const storyOpts='<option value="-1">Véletlenszerű</option>'+G.map(([g,l])=>`<optgroup label="${g}">${l.map(i=>`<option value="${i}">${S[i][0]}</option>`).join('')}</optgroup>`).join('');
 // Mesélés: összerakja a szavakat, a hiányzókat ötletekkel tölti ki

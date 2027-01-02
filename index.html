@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.7.0</title>
+<title>Szókitöltő partijáték v1.8.0</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.7.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.8.0</div>
 </main>
 
 <main id="solo" hidden>
@@ -140,7 +140,7 @@ select{font:inherit;color:inherit;width:100%;min-height:48px;border:3px solid va
 #who{display:inline-block;background:var(--teal);color:#fff;border-radius:12px;padding:4px 16px;font-weight:700;font-size:19px;margin-bottom:16px}
 #ex{margin:8px 0 20px;font-size:18px}
 #word{font-size:22px;min-height:60px;margin-bottom:16px}
-.q .go{flex:1 1 160px}.q .alt{background:var(--pink)}
+.q .go{flex:1 1 100%}.q .alt{background:var(--pink);flex:1 1 auto;padding:8px 12px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top b{font-size:19px;line-height:1.2}
 </style>
@@ -152,7 +152,7 @@ select{font:inherit;color:inherit;width:100%;min-height:48px;border:3px solid va
 <h2 id="lab"></h2><p id="ex"></p>
 <label class="sr" for="word">A szó</label>
 <input id="word" maxlength="60" autocomplete="off" enterkeyhint="next">
-<div class="row"><button class="go" id="next">Tovább</button><button type="button" class="alt" id="idea">Adj ötletet</button></div>
+<div class="row"><button class="go" id="next">Tovább</button><button type="button" class="alt" id="idea">Adj ötletet</button><button type="button" class="alt" id="idea18">Trágár ötlet (18+)</button></div>
 </form>
 <button id="back">Előző szó</button>
 </div>
@@ -2502,7 +2502,7 @@ safe-buffer/index.js:
 {
 // Szótípusok: kérdés, példa, ötletek. A történetekben {típus+szám}; {a:...} névelővel, {^...} nagybetűvel.
 const T={
-ember:['Egy név','Bárki lehet: híresség, mesehős, a szomszéd vagy valaki közületek. Ragozás nélkül írd!',['Józsi','Marika néni','Hófehérke','a Mikulás','Drakula gróf','Toldi Miklós','Kleopátra','Mátyás király','Sherlock Holmes','Pityu','János vitéz','Gizi néni','Piroska']],
+ember:['Egy név','Bárki lehet: híresség, mesehős, a szomszéd vagy valaki közületek. Ragozás nélkül írd!',['Józsi','Marika néni','Zsolti','Gizi néni','Pityu','Laci','Erika','Feri bácsi','Timi','Béla','Jolika','Norbi','Ildikó','Robi','Szabó Tibi','Nagy Sanyi','Zsuzsi','Gábor','Anikó','Kovács úr']],
 ruhaban:['Egy ruhadarab (miben?)','Például: fürdőköpenyben',['otthonkában','búvárruhában','bundabugyiban','szmokingban','gumicsizmában','mamuszban','menyasszonyi ruhában','kezeslábasban']],
 testresz:['Egy testrész (mije?)','Például: könyöke',['orra','bal füle','nagylábujja','térde','köldöke','hóna alja','kisujja']],
 hova:['Egy hely (hova?)','Például: a padlásra',['a Tescóba','a tyúkólba','Hajdúszoboszlóra','a fogorvoshoz','a Holdra','az erdőbe','Nyíregyházára']],
@@ -2793,9 +2793,9 @@ A csaló másnap feladta magát, {targyval1} a hóna alatt.`],
 ['Társasjáték a családdal','A szabályokra már senki nem emlékszik',
 `Szombat este {ember1} elővette a régi társasjátékot, amelyből már csak a tábla és egy {targy1} maradt meg. Bábu helyett mindenki hozott valamit: anya egy {mell1} gombot, apa egy darab {etelt1}, {ember2} pedig egy élő {allatt1}. A szabályokra senki nem emlékezett, ezért a sógor, aki {foglalkozas1}, {hogyan1} kitalált újakat. Aki hatost dobott, annak {ruhaban1} körbe kellett futnia a házat, aki egyest, annak a következő köréig {inf1} kellett. Apa most is csalt, a kártyáit {hely1} dugta el. Amikor lebukott, elvörösödött {a:testresz1}, és azt kiabálta: „{^hang1}! Ez nem is szabály!” Közben valaki felborította {a:italt1}, és a játékpénz teljesen {mell2} lett. Végül a nagymama nyert, aki addig végig aludt. Örömében {ige1}, aztán mindenkit hazazavart.`]
 ];
-// Trágár szólista a sztoriböngészőhöz. A * jelű szavak kimaradnak az olyan sztorikból, amelyekben gyerekek szerepelnek.
+// Trágár szólista a böngészőhöz és a trágár ötletekhez. A * jelű szavak kimaradnak az olyan sztorikból, amelyekben gyerekek szerepelnek.
 const X={
-ember:['Napóleon','Julius Caesar','Kleopátra','Dzsingisz kán','Néró császár','XIV. Lajos','Attila hun király','Mátyás király','Rettegett Iván','Kolumbusz Kristóf'],
+ember:T.ember[2],
 foglalkozas:['szarlapátoló','főszarkeverő','hivatásos seggfej','budipucoló','seggnyaló','fingszakértő','pöcegödör-tisztító','*segédfaszkalap','*faszverő mester'],
 mell:['szaros','hugyos','lefosott','összehányt','beszart','kurva nagy','tetves','büdös seggű','szarszagú','elcseszett','retkes','taknyos','*kibaszott','*faszfejű','*geci'],
 targy:['szarlapát','budikefe','szaros gatya','hugyos vödör','fingópárna','tele bili','*műfasz','*guminő'],
@@ -2902,8 +2902,9 @@ $('wf').onsubmit=e=>{e.preventDefault();
  if(!st.one&&st.mode!=='solo'&&st.i===st.order.length-1){$('word').blur();submitMine();return}
  if(st.one||st.i===st.order.length-1){const first=!st.one;st.one=false;st.i=st.order.length-1;st.v='story';$('word').blur();show();scrollTo(0,0);if(first)confetti()}
  else{st.i++;show();$('word').focus()}};
-$('idea').onclick=()=>{const t=st.order[st.i].slice(0,-1),used=Object.values(st.w),
- all=words(t,st.s,st.mode==='browse'&&st.dirty),f=all.filter(x=>x!==$('word').value&&!used.includes(x));$('word').value=pick(f.length?f:all)};
+const idea=dirty=>{const t=st.order[st.i].slice(0,-1),used=Object.values(st.w),
+ all=words(t,st.s,dirty),f=all.filter(x=>x!==$('word').value&&!used.includes(x));$('word').value=pick(f.length?f:all)};
+$('idea').onclick=()=>idea(false);$('idea18').onclick=()=>idea(true);
 $('back').onclick=()=>{st.i--;show();$('word').focus()};
 // böngészés: a kiválasztott sztori véletlen ötletekkel kitöltve, ismétlődő szavak nélkül
 const flat=G.flatMap(g=>g[1]);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Szókitöltő partijáték v1.8.0</title>
+<title>Szókitöltő partijáték v1.8.1</title>
 <meta name="description" content="Szókitöltő partijáték: olvassátok be a QR-kódot, írjatok be pár szót, a sorsolt mesélő pedig felolvassa a sztorit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -84,7 +84,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);border-radius:14px;
 <div><h2>Szavak</h2><p>A játék mindenkitől kér pár szót: egy állatot, egy ételt vagy mondjuk egy melléknevet.</p></div>
 <div><h2>Mesélő</h2><p>A játék kisorsol valakit. A kész sztori az ő telefonján jelenik meg, és ő olvassa fel.</p></div>
 </div></div>
-<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.8.0</div>
+<div class="w" style="padding-top:20px;padding-bottom:28px;font-size:14px">v1.8.1</div>
 </main>
 
 <main id="solo" hidden>
@@ -2796,33 +2796,40 @@ A csaló másnap feladta magát, {targyval1} a hóna alatt.`],
 // Trágár szólista a böngészőhöz és a trágár ötletekhez. A * jelű szavak kimaradnak az olyan sztorikból, amelyekben gyerekek szerepelnek.
 const X={
 ember:T.ember[2],
-foglalkozas:['szarlapátoló','főszarkeverő','hivatásos seggfej','budipucoló','seggnyaló','fingszakértő','pöcegödör-tisztító','*segédfaszkalap','*faszverő mester'],
-mell:['szaros','hugyos','lefosott','összehányt','beszart','kurva nagy','tetves','büdös seggű','szarszagú','elcseszett','retkes','taknyos','*kibaszott','*faszfejű','*geci'],
-targy:['szarlapát','budikefe','szaros gatya','hugyos vödör','fingópárna','tele bili','*műfasz','*guminő'],
-targyt:['szarlapátot','budikefét','szaros gatyát','hugyos vödröt','fingópárnát','tele bilit','*műfaszt','*guminőt'],
-targyval:['szarlapáttal','budikefével','szaros gatyával','hugyos vödörrel','fingópárnával','tele bilivel','*műfasszal','*guminővel'],
-targyak:['szaros gatyák','budikefék','tele bilik','hugyos vödrök','*műfaszok'],
-allat:['fosós kecske','seggvakaró majom','büdös görény','finges tehén','retkes disznó','szarrágó kutya'],
-allatt:['fosós kecskét','seggvakaró majmot','büdös görényt','finges tehenet','retkes disznót','szarrágó kutyát'],
-allatval:['egy fosós kecskével','egy seggvakaró majommal','egy finges tehénnel','három retkes disznóval'],
-etel:['szarleves','kutyaszar','takonyfőzelék','fosos pörkölt','langyos hányadék','lábszagú sajt'],
-etelt:['szarlevest','kutyaszart','takonyfőzeléket','fosos pörköltet','langyos hányadékot','lábszagú sajtot'],
-etelval:['szarlevessel','kutyaszarral','takonyfőzelékkel','fosos pörkölttel','langyos hányadékkal','lábszagú sajttal'],
-ital:['húgy','pöcegödörlé','hányás','kutyahúgy','csatornalé'],
-italt:['húgyot','pöcegödörlevet','hányást','kutyahúgyot','csatornalevet'],
-italval:['húggyal','pöcegödörlével','hányással','kutyahúggyal','csatornalével'],
-ige:['összefosta magát','eresztett egy hatalmasat','telibe hányta a falat','leszarta az egészet','behugyozott','káromkodott, mint egy részeg kocsis','seggre esett'],
-inf:['szarni','fosni','fingani','hugyozni','okádni','segget vakarni','anyázni','mindent leszarni'],
-hogyan:['seggrészegen','kurva unottan','picsogva','fingva','tökrészegen','bunkó módon','mindent leszarva'],
-hely:['a budiban','a pöcegödörben','a világ seggében','a trágyadombon','egy lehányt kocsmában','a kukák mögött'],
-hova:['a picsába','a büdös francba','a világ seggébe','a pöcegödörbe','a kurva életbe','a budiba','*a halál faszára'],
+foglalkozas:['szarlapátoló','főszarkeverő','hivatásos seggfej','budipucoló','seggnyaló','fingszakértő','pöcegödör-tisztító','*segédfaszkalap','*faszverő mester','segéd-budipucoló','ganajhordó','okleveles bunkó','trágyakereskedő','hányásfelmosó','szippantós kocsis','alkoholista karmester','bilifényező','részeg plébános','*lecsúszott pornórendező','*kuplerájos','seggvakaró tanácsadó','sörhasú balettmester','díjnyertes szarházi','félművelt paraszt','okádékvizsgáló'],
+mell:['szaros','hugyos','lefosott','összehányt','beszart','kurva nagy','tetves','büdös seggű','szarszagú','elcseszett','retkes','taknyos','*kibaszott','*faszfejű','*geci','szarházi','csulás','ganéjos','trágyaszagú','lepisált','okádékszagú','bűzlő','szétcseszett','ócska','mocskos','segghülye','hígfosós','bepiált','agyatlan','lehányt','dögletes','szutykos','izzadt seggű','nyavalyás','kurvára idegesítő','*kikúrt','*pinaszagú','*baszott nagy','*fasztalan'],
+targy:['szarlapát','budikefe','szaros gatya','hugyos vödör','fingópárna','tele bili','*műfasz','*guminő','vécékefe','használt zsebkendő','lehányt lábtörlő','szarszagú papucs','lepisált matrac','bűzlő zokni','köpőcsésze','törött ágytál','zacskó kutyagumi','izzadt alsónadrág','ganajvilla','eldugult klotyó','üres sörösrekesz','*használt koton','*vibrátor','*csipkés tanga'],
+targyt:['szarlapátot','budikefét','szaros gatyát','hugyos vödröt','fingópárnát','tele bilit','*műfaszt','*guminőt','vécékefét','használt zsebkendőt','lehányt lábtörlőt','szarszagú papucsot','lepisált matracot','bűzlő zoknit','köpőcsészét','törött ágytálat','izzadt alsónadrágot','ganajvillát','eldugult klotyót','üres sörösrekeszt','*használt kotont','*vibrátort','*csipkés tangát'],
+targyval:['szarlapáttal','budikefével','szaros gatyával','hugyos vödörrel','fingópárnával','tele bilivel','*műfasszal','*guminővel','vécékefével','használt zsebkendővel','lehányt lábtörlővel','szarszagú papuccsal','lepisált matraccal','bűzlő zoknival','köpőcsészével','törött ágytállal','izzadt alsónadrággal','ganajvillával','pumpás vécédugóval','üres sörösrekesszel','*vibrátorral','*csipkés tangával'],
+targyak:['szaros gatyák','budikefék','tele bilik','hugyos vödrök','*műfaszok','vécékefék','bűzlő zoknik','lepisált matracok','használt zsebkendők','törött ágytálak','izzadt alsónadrágok','ganajvillák','eldugult klotyók','szaros pelenkák','*használt kotonok','*vibrátorok'],
+allat:['fosós kecske','seggvakaró majom','büdös görény','finges tehén','retkes disznó','szarrágó kutya','bolhás korcs','részeg szamár','kopasz patkány','leszart galamb','hasmenéses hattyú','trágyalégy','rühes macska','böfögő béka','*kangörcsös nyúl','segg alakú hal','tetves papagáj','köpködő láma','lógó hasú malac','*kanos tacskó'],
+allatt:['fosós kecskét','seggvakaró majmot','büdös görényt','finges tehenet','retkes disznót','szarrágó kutyát','bolhás korcsot','részeg szamarat','kopasz patkányt','leszart galambot','hasmenéses hattyút','trágyalegyet','rühes macskát','böfögő békát','tetves papagájt','köpködő lámát','lógó hasú malacot','*kanos tacskót'],
+allatval:['egy fosós kecskével','egy seggvakaró majommal','egy finges tehénnel','három retkes disznóval','egy bolhás korccsal','egy részeg szamárral','két kopasz patkánnyal','egy hasmenéses hattyúval','egy rühes macskával','egy köpködő lámával','egy böfögő békával','*egy kanos tacskóval'],
+etel:['szarleves','kutyaszar','takonyfőzelék','fosos pörkölt','langyos hányadék','lábszagú sajt','fosleves','trágyafasírt','penészes zokni','taknyos kocsonya','szőrös májas','megcsócsált virsli','hugyos uborka','seggszagú pacal','köpetes puding','kihányt gulyás','birkaszar','fülzsíros kenyér','lábkörömpörkölt','rohadt tojás','bélgázos babfőzelék'],
+etelt:['szarlevest','kutyaszart','takonyfőzeléket','fosos pörköltet','langyos hányadékot','lábszagú sajtot','foslevest','trágyafasírtot','taknyos kocsonyát','szőrös májast','megcsócsált virslit','hugyos uborkát','seggszagú pacalt','köpetes pudingot','kihányt gulyást','birkaszart','fülzsíros kenyeret','lábkörömpörköltet','rohadt tojást','bélgázos babfőzeléket'],
+etelval:['szarlevessel','kutyaszarral','takonyfőzelékkel','fosos pörkölttel','langyos hányadékkal','lábszagú sajttal','foslevessel','trágyafasírttal','taknyos kocsonyával','szőrös májassal','megcsócsált virslivel','hugyos uborkával','seggszagú pacallal','köpetes pudinggal','kihányt gulyással','birkaszarral','fülzsírral','rohadt tojással','bélgázos babfőzelékkel'],
+ital:['húgy','pöcegödörlé','hányás','kutyahúgy','csatornalé','trágyalé','seggizzadság','felmosóvíz','hamutálas sör','vécévíz','köpet','lóhúgy','zoknilé','budipálinka','bilimaradék','bűzlő cefre','hónaljlé'],
+italt:['húgyot','pöcegödörlevet','hányást','kutyahúgyot','csatornalevet','trágyalevet','seggizzadságot','felmosóvizet','hamutálas sört','vécévizet','köpetet','lóhúgyot','zoknilevet','budipálinkát','bűzlő cefrét','hónaljlevet'],
+italval:['húggyal','pöcegödörlével','hányással','kutyahúggyal','csatornalével','trágyalével','seggizzadsággal','felmosóvízzel','hamutálas sörrel','vécévízzel','köpettel','lóhúggyal','zoknilével','budipálinkával','bűzlő cefrével','hónaljlével'],
+ige:['összefosta magát','eresztett egy hatalmasat','telibe hányta a falat','leszarta az egészet','behugyozott','káromkodott, mint egy részeg kocsis','seggre esett','bepisált','telefosta a gatyáját','okádott egy nagyot','*segget villantott','elkúrta az egészet','lehányta a saját cipőjét','nyilvánosan vakarta a seggét','böfögött egy irdatlant','tökrészegen elterült','elküldött mindenkit a picsába','*letolta a gatyáját','sugárban hányt','a sarokba szart','beszellentett','szarrá ázott','beverte a seggét'],
+inf:['szarni','fosni','fingani','hugyozni','okádni','segget vakarni','anyázni','mindent leszarni','böfögni','hányni','bepisálni','*segget villantani','sugárban okádni','köpködni','részegen ordítani','trágyát lapátolni','telefosni a budit','gatyába csinálni','mindenkit lehülyézni','klotyót pucolni','seggel dudálni','orrot túrni','picsogni','szarrá ázni'],
+hogyan:['seggrészegen','kurva unottan','picsogva','fingva','tökrészegen','bunkó módon','mindent leszarva','hányingerrel küszködve','segghülyén','sugárban izzadva','bepisálva','böfögve','*félig lehúzott gatyában','agyatlanul','káromkodva','kurva lassan','seggét vakarva','paraszt módon','másnaposan nyögve','orrot túrva','beszarva','taknyosan bőgve','*kibaszott büszkén'],
+hely:['a budiban','a pöcegödörben','a világ seggében','a trágyadombon','egy lehányt kocsmában','a kukák mögött','egy eldugult klotyón','a trágyalében','a szippantós kocsiban','a híd alatt egy tócsa hányásban','a disznóólban','egy szutykos sikátorban','az utolsó kurva faluban','a kocsma padlóján','a szennyvíztelepen','egy lepisált lépcsőházban','a sárga földig lerohadt viskóban','*egy szakadt kuplerájban','*a picsa közepén'],
+hova:['a picsába','a büdös francba','a világ seggébe','a pöcegödörbe','a kurva életbe','a budiba','*a halál faszára','a retkes pokolba','a disznóólba','a szennyvíztelepre','a trágyadombra','egy szutykos kocsmába','a büdös picsába','a kutya seggébe','a bánatos francba','az isten háta mögé','az emésztőgödörbe','egy lepisált buszmegállóba','*a kuplerájba'],
 szam:['3','17','99','365','1000','2'],
-hang:['Bassza meg','Kurva élet','A picsába','Nyald ki a seggem','Szarok rá','A büdös kurva életbe','*Mi a fasz','*Bekaphatod'],
-ruhaban:['szaros gatyában','lehugyozott pizsamában','lyukas seggű nadrágban','hányásfoltos mackóban','*csöcstartóban','*egy szál tökvédőben'],
-testresz:['segge','szőrös valaga','büdös lába','*töke'],
-jarmuvel:['szarszippantóval','trágyahordó szekérrel','egy kurva nagy traktorral','lehányt Trabanttal','lopott targoncával']
+hang:['Bassza meg','Kurva élet','A picsába','Nyald ki a seggem','Szarok rá','A büdös kurva életbe','*Mi a fasz','*Bekaphatod','A kurva anyját','Le van szarva','Baszki','Húzz a picsába','Azt a rohadt életbe','Kapd be a zoknimat','Pofa be','Te segg','Mi a jó büdös francot akarsz','Szarok az egészre','Rohadjon meg az összes','Az a tetves kurva élet','Basszátok meg','Fosok tőle','Na húzzatok a francba','*Faszom kivan','*Szopd ki'],
+ruhaban:['szaros gatyában','lehugyozott pizsamában','lyukas seggű nadrágban','hányásfoltos mackóban','*csöcstartóban','*egy szál tökvédőben','szarfoltos köntösben','bűzlő zokniban','szakadt tréninggatyában','lepisált alsónadrágban','izzadt atlétában','lehányt szmokingban','*félig letolt gatyában','trágyás gumicsizmában','taknyos pulóverben','egy szemeteszsákban','*csipkés tangában','*latexben','*egy szál zokniban'],
+testresz:['segge','szőrös valaga','büdös lába','*töke','szaros nagylábujja','sörhasa','szőrös háta','taknyos orra','izzadt hónalja','ragyás pofája','dagadt feje','retkes bokája','farpofája','benőtt körme','aranyere','zsíros tokája','*heréje','*segge lyuka'],
+jarmuvel:['szarszippantóval','trágyahordó szekérrel','egy kurva nagy traktorral','lehányt Trabanttal','lopott targoncával','lerohadt Ladával','szaros talicskával','lepisált villamossal','ganajos traktorral','bűzlő kukásautóval','füstölgő Wartburggal','disznószállító kamionnal','lopott robogóval','guruló budival','ellopott bevásárlókocsival','egy retkes biciklivel']
 };
 const words=(t,s,dirty)=>dirty?X[t].filter(x=>x[0]!=='*'||!/gyerek|szülő|iskol|kis \{/i.test(S[s][2])).map(x=>x.replace('*','')):T[t][2];
+// kerüli, ami már szerepel a sztoriban (avoid), és amit az utóbbi húzásokban kiadott
+const last={};
+function draw(t,s,dirty,avoid){
+ const all=words(t,s,dirty),k=t+(dirty?'!':''),h=last[k]=last[k]||[];
+ const key=x=>x.toLowerCase().split(/[\s-]+/).filter(y=>y.length>3).map(y=>y.slice(0,4)),used=new Set(avoid.flatMap(key));
+ const a=all.filter(x=>!avoid.includes(x)),b=a.filter(x=>!h.includes(x)),c=b.filter(x=>!key(x).some(y=>used.has(y)));
+ const w=pick(c.length?c:b.length?b:a.length?a:all);h.push(w);while(h.length>all.length*.7)h.shift();return w}
 const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],
 esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 RE=/\{(?:(a):|(\^))?([a-z]+)(\d)\}/g;
@@ -2902,14 +2909,13 @@ $('wf').onsubmit=e=>{e.preventDefault();
  if(!st.one&&st.mode!=='solo'&&st.i===st.order.length-1){$('word').blur();submitMine();return}
  if(st.one||st.i===st.order.length-1){const first=!st.one;st.one=false;st.i=st.order.length-1;st.v='story';$('word').blur();show();scrollTo(0,0);if(first)confetti()}
  else{st.i++;show();$('word').focus()}};
-const idea=dirty=>{const t=st.order[st.i].slice(0,-1),used=Object.values(st.w),
- all=words(t,st.s,dirty),f=all.filter(x=>x!==$('word').value&&!used.includes(x));$('word').value=pick(f.length?f:all)};
+const idea=dirty=>{const id=st.order[st.i];$('word').value=draw(id.slice(0,-1),st.s,dirty,[...Object.entries(st.w).filter(x=>x[0]!==id).map(x=>x[1]),$('word').value].filter(Boolean))};
 $('idea').onclick=()=>idea(false);$('idea18').onclick=()=>idea(true);
 $('back').onclick=()=>{st.i--;show();$('word').focus()};
 // böngészés: a kiválasztott sztori véletlen ötletekkel kitöltve, ismétlődő szavak nélkül
 const flat=G.flatMap(g=>g[1]);
 function peek(s,dirty=false){
- const w={},ids=slots(s);for(const id of ids){const all=words(id.slice(0,-1),s,dirty),f=all.filter(x=>!Object.values(w).includes(x));w[id]=pick(f.length?f:all)}
+ const w={},ids=slots(s);for(const id of ids){w[id]=draw(id.slice(0,-1),s,dirty,Object.values(w))}
  Object.assign(st,{mode:'browse',dirty,s,w,order:ids,i:0,one:false,secret:false});go('story')}
 const go=v=>{st.v=v;if(v==='multi')drawJoin();show();scrollTo(0,0)};
 $('quit').onclick=$('menu').onclick=()=>{if(st.mode==='live'||hashRoom())leave(true);go('home')};
